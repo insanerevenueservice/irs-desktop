@@ -930,11 +930,17 @@ const saverConfetti = $("screensaverConfetti");
 
 function resetSaverTimer() {
   clearTimeout(saverTimer);
+
+  if (!irsTvWindow.hidden) {
+    if (saverActive) stopScreensaver();
+    return;
+  }
+
   if (!saverActive) saverTimer = setTimeout(startScreensaver, 60000);
 }
 
 function startScreensaver() {
-  if (saverActive) return;
+  if (saverActive || !irsTvWindow.hidden) return;
   saverActive = true;
   saverCornerHit = false;
   saver.hidden = false;
@@ -1051,6 +1057,12 @@ if (localStorage.getItem(SAVER_CASSETTE_KEY) === "yes") {
   $("screenCassette").hidden = true;
 }
 resetSaverTimer();
+
+// Keep the screensaver disabled while the IRS TV window is open.
+// Restart its idle countdown after the TV has fully closed.
+$("openIRSTV").addEventListener("click", resetSaverTimer);
+document.querySelector('[data-close="irsTvWindow"]')
+  .addEventListener("click", () => setTimeout(resetSaverTimer, 0));
 
 
 /* RECYCLE BIN UNLOCK */
