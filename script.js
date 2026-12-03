@@ -523,13 +523,21 @@ function setSnakeDirection(name) {
   if (d && running && (d.x!==-direction.x || d.y!==-direction.y)) nextDirection=d;
 }
 document.addEventListener("keydown", e => {
-  const dirs={ArrowUp:"up",w:"up",W:"up",ArrowDown:"down",s:"down",S:"down",
-    ArrowLeft:"left",a:"left",A:"left",ArrowRight:"right",d:"right",D:"right"};
+  const dirs = {
+    ArrowUp: "up",
+    ArrowDown: "down",
+    ArrowLeft: "left",
+    ArrowRight: "right"
+  };
+
   if (dirs[e.key] && !$("snakeWindow").hidden) {
-    e.preventDefault(); setSnakeDirection(dirs[e.key]);
+    e.preventDefault();
+    setSnakeDirection(dirs[e.key]);
   }
-  if (e.code==="Space" && !$("snakeWindow").hidden) {
-    e.preventDefault(); $("snakePause").click();
+
+  if (e.code === "Space" && !$("snakeWindow").hidden) {
+    e.preventDefault();
+    $("snakePause").click();
   }
 });
 $("snakeStart").addEventListener("click", startSnake);
