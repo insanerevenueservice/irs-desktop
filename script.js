@@ -257,7 +257,7 @@ const TRACKS = [
   { title:"Fools Gold", artist:"The Stone Roses", src:"assets/music/Track04.mp3" },
   { title:"Movin' On Up", artist:"Primal Scream", src:"assets/music/Track05.mp3" },
   { title:"Bitter Sweet Symphony", artist:"The Verve", src:"assets/music/Track06.mp3" },
-  { title:"IRS", artist:"Insane Revenue Service", src:"assets/music/IRS.mp3" },
+  { title:"IRS (Radio Edit)", artist:"Insane Revenue Service", src:"assets/music/IRS(radio-edit).mp3" },
   { title:"International Bright Young Thing", artist:"Jesus Jones", src:"assets/music/Track07.mp3" },
   { title:"Praise You", artist:"Fatboy Slim", src:"assets/music/Track08.mp3" },
   { title:"Loaded", artist:"Primal Scream", src:"assets/music/Track09.mp3" }
