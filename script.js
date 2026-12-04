@@ -35,6 +35,7 @@ function showWindow(id) {
 }
 
 $("openIE").addEventListener("click", () => showWindow("videoWindow"));
+$("openShop").addEventListener("click", () => showWindow("shopWindow"));
 $("quickIE").addEventListener("click", () => showWindow("videoWindow"));
 $("openPlayer").addEventListener("click", () => showWindow("playerWindow"));
 $("quickPlayer").addEventListener("click", () => showWindow("playerWindow"));
