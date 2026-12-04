@@ -190,7 +190,9 @@ function arrangeIconsAroundWindows() {
   });
 }
 
-requestAnimationFrame(arrangeIconsAroundWindows);
+window.addEventListener("load", () => {
+  requestAnimationFrame(arrangeIconsAroundWindows);
+}, { once: true });
 
 document.querySelectorAll(".desktop-item").forEach(icon => {
   let dragging = false;
