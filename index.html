@@ -52,6 +52,10 @@
   </a>
   <button class="desktop-item ie-shortcut" id="openIE" type="button">
     <img src="assets/internet-explorer.png" alt=""><span class="item-label">Internet Explorer</span>
+      <button class="desktop-item shop-shortcut" id="openShop" type="button">
+    <img src="assets/shop.png" alt="">
+    <span class="item-label">SHOP.exe</span>
+  </button>
   </button>
   <button class="desktop-item winamp-shortcut" id="openPlayer" type="button">
     <img src="assets/winamp.png" alt=""><span class="item-label">Audio terminal</span>
@@ -230,6 +234,39 @@
 <div class="irs-tv-video-host" id="irsTvVideoHost">
   <video id="irsTvVideo" muted autoplay playsinline preload="auto"></video>
 </div>
+  <div class="irs-tv-video-host" id="irsTvVideoHost">
+  <video id="irsTvVideo" muted autoplay playsinline preload="auto"></video>
+</div>
+
+<section class="window shop-window" id="shopWindow" hidden>
+  <header class="window-title">
+    <span>SHOP.exe — IRS DIGITAL GOODS</span>
+    <button class="close" data-close="shopWindow">×</button>
+  </header>
+
+  <div class="shop-body">
+    <h2>INSANE REVENUE SERVICE</h2>
+    <h3>IRS — DIGITAL AUDIO</h3>
+    <p>WAV + MP3 DOWNLOAD</p>
+
+    <form id="shopOrderForm">
+      <label for="shopAmount">Name your price (€)</label>
+      <input id="shopAmount" type="number" min="0" max="99999999.99"
+        step="0.01" value="0.00" required>
+
+      <div id="shopTurnstile"></div>
+
+      <button id="shopBuyButton" type="submit">CONTINUE</button>
+      <p id="shopStatus" aria-live="polite"></p>
+      <div id="shopDownloads" hidden>
+        <button type="button" id="shopDownloadMp3">DOWNLOAD MP3</button>
+        <button type="button" id="shopDownloadWav">DOWNLOAD WAV</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+  <footer class="taskbar" id="taskbar">
   <footer class="taskbar" id="taskbar">
     <button id="startButton" class="start-button"><span class="windows-flag"><i></i><i></i><i></i><i></i></span>Start</button>
     <div class="bar-divider"></div>
