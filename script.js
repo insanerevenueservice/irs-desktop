@@ -1385,3 +1385,273 @@ yeahDawg.addEventListener("click", async () => {
 });
 
 scheduleYeahDawg();
+/* SHOP.exe — CHECKOUT + DOWNLOADS */
+
+const SHOP_CREATE_URL = `${SUPABASE_URL}/functions/v1/shop-create-order`;
+const SHOP_VERIFY_URL = `${SUPABASE_URL}/functions/v1/shop-verify-payment`;
+const SHOP_DOWNLOAD_URL = `${SUPABASE_URL}/functions/v1/shop-download`;
+const SHOP_TURNSTILE_SITE_KEY = "0x4AAAAAAGe8SinjWa8q2CEK";
+
+let shopTurnstileWidget = null;
+let shopTurnstileToken = "";
+let shopDownloadToken = "";
+
+const shopForm = $("shopOrderForm");
+const shopAmount = $("shopAmount");
+const shopStatus = $("shopStatus");
+const shopBuyButton = $("shopBuyButton");
+const shopDownloads = $("shopDownloads");
+
+function shopHeaders() {
+  return {
+    apikey: SUPABASE_KEY,
+    Authorization: `Bearer ${SUPABASE_KEY}`,
+    "Content-Type": "application/json"
+  };
+}
+
+function shopSetStatus(message) {
+  shopStatus.textContent = message;
+}
+
+function shopShowDownloads(token) {
+  shopDownloadToken = token;
+  shopDownloads.hidden = false;
+  shopBuyButton.disabled = false;
+  shopSetStatus("ORDER READY — SELECT YOUR DOWNLOAD.");
+}
+
+function shopResetTurnstile() {
+  shopTurnstileToken = "";
+
+  if (window.turnstile && shopTurnstileWidget !== null) {
+    window.turnstile.reset(shopTurnstileWidget);
+  }
+}
+
+function shopLoadTurnstile() {
+  if (window.turnstile) {
+    return Promise.resolve();
+  }
+
+  return new Promise((resolve, reject) => {
+    const existing = document.querySelector(
+      'script[src*="challenges.cloudflare.com/turnstile"]'
+    );
+
+    if (existing) {
+      existing.addEventListener("load", resolve, { once: true });
+      existing.addEventListener("error", reject, { once: true });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src =
+      "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    script.async = true;
+    script.defer = true;
+    script.onload = resolve;
+    script.onerror = reject;
+    document.head.appendChild(script);
+  });
+}
+
+async function shopInitializeTurnstile() {
+  try {
+    await shopLoadTurnstile();
+
+    if (shopTurnstileWidget !== null) return;
+
+    shopTurnstileWidget = window.turnstile.render("#shopTurnstile", {
+      sitekey: SHOP_TURNSTILE_SITE_KEY,
+      callback: token => {
+        shopTurnstileToken = token;
+      },
+      "expired-callback": () => {
+        shopTurnstileToken = "";
+      },
+      "error-callback": () => {
+        shopTurnstileToken = "";
+        shopSetStatus("SECURITY CHECK ERROR — PLEASE RETRY.");
+      }
+    });
+  } catch (error) {
+    console.error("SHOP TURNSTILE ERROR:", error);
+    shopSetStatus("SECURITY CHECK UNAVAILABLE — PLEASE RELOAD.");
+  }
+}
+
+async function shopCreateOrder(amount, token) {
+  const response = await fetch(SHOP_CREATE_URL, {
+    method: "POST",
+    headers: shopHeaders(),
+    body: JSON.stringify({
+      amount,
+      turnstileToken: token
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.error || "Could not create order.");
+  }
+
+  return data;
+}
+
+async function shopVerifyPayment(orderReference) {
+  const response = await fetch(SHOP_VERIFY_URL, {
+    method: "POST",
+    headers: shopHeaders(),
+    body: JSON.stringify({
+      order_reference: orderReference
+    })
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success || !data.download_token) {
+    throw new Error(
+      data.message || data.error || "Payment has not been confirmed."
+    );
+  }
+
+  return data;
+}
+
+async function shopDownload(format) {
+  if (!shopDownloadToken) {
+    shopSetStatus("NO DOWNLOAD AUTHORIZATION FOUND.");
+    return;
+  }
+
+  const button = format === "mp3"
+    ? $("shopDownloadMp3")
+    : $("shopDownloadWav");
+
+  button.disabled = true;
+  shopSetStatus(`PREPARING ${format.toUpperCase()} DOWNLOAD...`);
+
+  try {
+    const response = await fetch(SHOP_DOWNLOAD_URL, {
+      method: "POST",
+      headers: shopHeaders(),
+      body: JSON.stringify({
+        download_token: shopDownloadToken,
+        format
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.download_url) {
+      throw new Error(data.error || "Download unavailable.");
+    }
+
+    window.location.assign(data.download_url);
+    shopSetStatus("DOWNLOAD STARTED.");
+  } catch (error) {
+    console.error("SHOP DOWNLOAD ERROR:", error);
+    shopSetStatus(error.message || "DOWNLOAD FAILED.");
+  } finally {
+    button.disabled = false;
+  }
+}
+
+shopForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const amount = Number(shopAmount.value);
+
+  if (
+    !Number.isFinite(amount) ||
+    amount < 0 ||
+    amount > 99999999.99 ||
+    Math.abs(amount * 100 - Math.round(amount * 100)) > 0.00001
+  ) {
+    shopSetStatus("ENTER A VALID AMOUNT.");
+    return;
+  }
+
+  if (!shopTurnstileToken) {
+    shopSetStatus("PLEASE COMPLETE THE SECURITY CHECK.");
+    return;
+  }
+
+  shopBuyButton.disabled = true;
+  shopDownloads.hidden = true;
+  shopSetStatus("CREATING YOUR ORDER...");
+
+  const token = shopTurnstileToken;
+  shopResetTurnstile();
+
+  try {
+    const order = await shopCreateOrder(amount, token);
+
+    if (order.payment_status === "free" && order.download_token) {
+      shopShowDownloads(order.download_token);
+      return;
+    }
+
+    if (
+      order.payment_status === "pending" &&
+      order.checkout_url
+    ) {
+      shopSetStatus("REDIRECTING TO SUMUP...");
+      window.location.assign(order.checkout_url);
+      return;
+    }
+
+    throw new Error("Unexpected order response.");
+  } catch (error) {
+    console.error("SHOP ORDER ERROR:", error);
+    shopSetStatus(error.message || "ORDER FAILED. PLEASE TRY AGAIN.");
+    shopBuyButton.disabled = false;
+  }
+});
+
+$("shopDownloadMp3").addEventListener("click", () => {
+  shopDownload("mp3");
+});
+
+$("shopDownloadWav").addEventListener("click", () => {
+  shopDownload("wav");
+});
+
+// Verify SumUp payment when the customer returns to the website.
+async function shopHandlePaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("shop") !== "return") return;
+
+  const orderReference = params.get("order");
+
+  if (!orderReference) {
+    shopSetStatus("ORDER REFERENCE MISSING.");
+    return;
+  }
+
+  showWindow("shopWindow");
+  shopBuyButton.disabled = true;
+  shopSetStatus("VERIFYING PAYMENT WITH SUMUP...");
+
+  try {
+    const result = await shopVerifyPayment(orderReference);
+    shopShowDownloads(result.download_token);
+  } catch (error) {
+    console.error("SHOP PAYMENT VERIFICATION ERROR:", error);
+    shopSetStatus(
+      error.message || "PAYMENT NOT CONFIRMED. PLEASE CONTACT US."
+    );
+    shopBuyButton.disabled = false;
+  } finally {
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.searchParams.delete("shop");
+    cleanUrl.searchParams.delete("order");
+    window.history.replaceState({}, "", cleanUrl);
+  }
+}
+
+shopInitializeTurnstile();
+shopHandlePaymentReturn();
