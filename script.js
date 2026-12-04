@@ -128,7 +128,7 @@ function arrangeIconsAroundWindows() {
   const icons = [...document.querySelectorAll(".desktop-item")];
 
   const obstacles = [
-    ...document.querySelectorAll(".window:not([hidden])"),
+    document.querySelector(".guestlist-widget"),
     document.querySelector(".desktop-heading")
   ].filter(Boolean).map(el => {
     const r = el.getBoundingClientRect();
@@ -140,7 +140,6 @@ function arrangeIconsAroundWindows() {
     };
   });
 
-  const placed = [];
   const step = 12;
   const maxY = desktopRect.height - taskbarHeight - 10;
 
@@ -158,7 +157,6 @@ function arrangeIconsAroundWindows() {
     const current = icon.getBoundingClientRect();
     const desiredX = current.left - desktopRect.left;
     const desiredY = current.top - desktopRect.top;
-
     const w = icon.offsetWidth;
     const h = icon.offsetHeight;
     const candidates = [];
@@ -167,10 +165,7 @@ function arrangeIconsAroundWindows() {
       for (let x = 8; x <= desktopRect.width - w - 8; x += step) {
         const candidate = { x, y, w, h };
 
-        if (
-          !obstacles.some(o => overlaps(candidate, o)) &&
-          !placed.some(p => overlaps(candidate, p))
-        ) {
+        if (!obstacles.some(o => overlaps(candidate, o))) {
           const distance =
             (x - desiredX) ** 2 + (y - desiredY) ** 2;
 
@@ -185,7 +180,6 @@ function arrangeIconsAroundWindows() {
       const spot = candidates[0];
       icon.style.left = `${spot.x}px`;
       icon.style.top = `${spot.y}px`;
-      placed.push(spot);
     }
   });
 }
