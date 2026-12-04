@@ -837,3 +837,67 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   top: 57%;
   z-index: 2;
 }
+/* SHOP.exe */
+.shop-shortcut {
+  left: 17%;
+  top: 39%;
+}
+
+.shop-window {
+  position: absolute;
+  inset: 0 0 var(--taskbar-h);
+  transform: none;
+  width: 100%;
+  height: auto;
+  z-index: 50;
+  overflow-y: auto;
+}
+
+.shop-body {
+  padding: 24px;
+  color: #111;
+  font-family: Tahoma, Arial, sans-serif;
+}
+
+.shop-body h2 {
+  font-size: 24px;
+  margin: 10px 0;
+}
+
+.shop-body h3 {
+  font-size: 18px;
+}
+
+.shop-body p,
+.shop-body label {
+  font-size: 14px;
+}
+
+#shopAmount {
+  display: block;
+  width: min(280px, 100%);
+  padding: 10px;
+  margin: 8px 0 18px;
+  font-size: 18px;
+}
+
+#shopBuyButton,
+#shopDownloads button {
+  padding: 10px 20px;
+  margin: 8px 5px 8px 0;
+  border: 3px outset #eee;
+  background: #c0c0c0;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+@media (max-width: 650px) {
+  .shop-shortcut {
+    left: 39%;
+    top: 78%;
+  }
+
+  .shop-body {
+    padding: 14px;
+  }
+}
