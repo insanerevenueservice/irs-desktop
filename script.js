@@ -163,20 +163,30 @@ function arrangeInitialIconLayout(mobile) {
     const h = icon.offsetHeight;
     const maxX = desktopRect.width - w - 8;
     const maxY = desktopRect.height - taskbarHeight - h - 8;
-    let best = null;
-    let bestDistance = Infinity;
+    const current = { x: desiredX, y: desiredY, w, h };
 
-    for (let y = 8; y <= maxY; y += step) {
-      for (let x = 8; x <= maxX; x += step) {
-        const candidate = { x, y, w, h };
-        if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
-        if (!mobile && placed.some(other => overlaps(candidate, other))) continue;
+    const currentIsValid =
+      desiredX >= 8 && desiredY >= 8 &&
+      desiredX <= maxX && desiredY <= maxY &&
+      !obstacles.some(obstacle => overlaps(current, obstacle)) &&
+      (mobile || !placed.some(other => overlaps(current, other)));
 
-        const distance =
-          (x - desiredX) ** 2 + (y - desiredY) ** 2;
-        if (distance < bestDistance) {
-          best = candidate;
-          bestDistance = distance;
+    let best = currentIsValid ? current : null;
+    let bestDistance = best ? 0 : Infinity;
+
+    if (!best) {
+      for (let y = 8; y <= maxY; y += step) {
+        for (let x = 8; x <= maxX; x += step) {
+          const candidate = { x, y, w, h };
+          if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
+          if (!mobile && placed.some(other => overlaps(candidate, other))) continue;
+
+          const distance =
+            (x - desiredX) ** 2 + (y - desiredY) ** 2;
+          if (distance < bestDistance) {
+            best = candidate;
+            bestDistance = distance;
+          }
         }
       }
     }
@@ -199,7 +209,7 @@ window.addEventListener("load", () => {
         arrangeInitialIconLayout(true);
         localStorage.setItem(mobileFirstLayoutKey, "done");
       }
-    } else if (!localStorage.getItem(DESKTOP_POSITIONS_KEY)) {
+    } else {
       arrangeInitialIconLayout(false);
       saveDesktopPositions();
     }
