@@ -1397,6 +1397,8 @@ const shopAmount = $("shopAmount");
 const shopStatus = $("shopStatus");
 const shopBuyButton = $("shopBuyButton");
 const shopDownloads = $("shopDownloads");
+const shopCatalog = $("shopCatalog");
+const shopProductView = $("shopProductView");
 
 function shopHeaders() {
   return {
@@ -1409,6 +1411,23 @@ function shopHeaders() {
 function shopSetStatus(message) {
   shopStatus.textContent = message;
 }
+
+function shopShowProduct() {
+  shopCatalog.hidden = true;
+  shopProductView.hidden = false;
+}
+
+function shopShowCatalog() {
+  shopProductView.hidden = true;
+  shopCatalog.hidden = false;
+}
+
+$("openDigitalDownload").addEventListener("click", () => {
+  shopShowProduct();
+  shopInitializeTurnstile();
+});
+
+$("shopBackToCatalog").addEventListener("click", shopShowCatalog);
 
 function shopShowDownloads(token) {
   shopDownloadToken = token;
@@ -1621,6 +1640,10 @@ async function shopHandlePaymentReturn() {
 
   if (params.get("shop") !== "return") return;
 
+  showWindow("shopWindow");
+  shopShowProduct();
+  shopInitializeTurnstile();
+
   const orderReference = params.get("order");
 
   if (!orderReference) {
@@ -1628,7 +1651,6 @@ async function shopHandlePaymentReturn() {
     return;
   }
 
-  showWindow("shopWindow");
   shopBuyButton.disabled = true;
   shopSetStatus("VERIFYING PAYMENT WITH SUMUP...");
 
@@ -1649,5 +1671,4 @@ async function shopHandlePaymentReturn() {
   }
 }
 
-shopInitializeTurnstile();
 shopHandlePaymentReturn();
