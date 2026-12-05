@@ -496,20 +496,22 @@ function enterMoreMinesweeper() {
   document.getElementById("moreLeaderboard").style.display = "block";
   document.getElementById("enterMoreMinesweeper").hidden = true;
   document.getElementById("exitMoreMinesweeper").style.display = "inline-block";
-  window.parent.postMessage("MINESWEEPER_EXPAND", window.location.origin);
-
-  // Fit a dense, device-specific board to the available viewport.
-  mineCellSize = 18;
-  const availableWidth = Math.max(240, window.innerWidth - 24);
-  const availableHeight = Math.max(300, window.innerHeight - 150);
-  col_count = Math.max(8, Math.floor(availableWidth / (mineCellSize + 6)));
-  row_count = Math.max(8, Math.floor(availableHeight / (mineCellSize + 6)));
-  mine_count = Math.max(10, Math.floor(row_count * col_count * 0.16));
-  rest_mine = mine_count;
   document.getElementById("minesweeperSubmit").hidden = true;
   document.getElementById("moreSubmit").hidden = true;
-  RefreshMainFrame();
-  loadMoreMinesweeperLeaderboard();
+  window.parent.postMessage("MINESWEEPER_EXPAND", window.location.origin);
+
+  // Wait for the desktop window to expand before measuring its new viewport.
+  window.setTimeout(() => {
+    mineCellSize = 18;
+    const availableWidth = Math.max(240, window.innerWidth - 24);
+    const availableHeight = Math.max(300, window.innerHeight - 150);
+    col_count = Math.max(8, Math.floor(availableWidth / (mineCellSize + 6)));
+    row_count = Math.max(8, Math.floor(availableHeight / (mineCellSize + 6)));
+    mine_count = Math.max(10, Math.floor(row_count * col_count * 0.16));
+    rest_mine = mine_count;
+    RefreshMainFrame();
+    loadMoreMinesweeperLeaderboard();
+  }, 100);
 }
 
 function exitMoreMinesweeper() {
