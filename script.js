@@ -296,15 +296,21 @@ if (isMobileDesktop) {
 document.querySelectorAll(".desktop-item").forEach(icon => {
   let dragging = false;
   let moved = false;
+  let suppressNextClick = false;
   let startX, startY, startLeft, startTop;
 
   icon.addEventListener("dragstart", e => e.preventDefault());
+
+  // Desktop requires a 10px movement before an icon becomes a drag.
+  // Keep the existing 3px threshold on phones.
+  const dragThreshold = window.matchMedia("(max-width: 650px)").matches ? 3 : 10;
 
   icon.addEventListener("pointerdown", e => {
     if (e.button !== 0) return;
 
     dragging = true;
     moved = false;
+    suppressNextClick = false;
 
     const rect = icon.getBoundingClientRect();
     const bounds = desktop.getBoundingClientRect();
@@ -323,7 +329,7 @@ document.querySelectorAll(".desktop-item").forEach(icon => {
     const dx = e.clientX - startX;
     const dy = e.clientY - startY;
 
-    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
+    if (Math.hypot(dx, dy) >= dragThreshold) moved = true;
 
     if (moved) {
       icon.style.left = `${startLeft + dx}px`;
@@ -333,11 +339,23 @@ document.querySelectorAll(".desktop-item").forEach(icon => {
 
   icon.addEventListener("pointerup", e => {
     dragging = false;
-    if (moved) saveDesktopPositions();
+    if (moved) {
+      saveDesktopPositions();
+      suppressNextClick = true;
+    }
     if (icon.hasPointerCapture(e.pointerId)) {
       icon.releasePointerCapture(e.pointerId);
     }
   });
+
+  // A completed drag must not also activate the icon.
+  icon.addEventListener("click", e => {
+    if (!suppressNextClick) return;
+    suppressNextClick = false;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+  }, true);
 
   icon.addEventListener("pointercancel", () => {
     dragging = false;
