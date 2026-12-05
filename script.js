@@ -177,11 +177,34 @@ if (!window.matchMedia("(max-width: 650px)").matches) {
 
 function arrangeInitialIconLayout(mobile) {
   const desktopRect = desktop.getBoundingClientRect();
-  const taskbarHeight = $("taskbar").offsetHeight;
   const icons = [...document.querySelectorAll(".desktop-item")].filter(icon =>
     !icon.hidden && getComputedStyle(icon).display !== "none"
   );
 
+  if (mobile) {
+    // Phones use a fixed compact grid in the upper half; the widget stays below it.
+    const iconWidth = 78;
+    const columnStep = 82;
+    const rowStep = 52;
+    const columns = Math.max(1, Math.floor((desktopRect.width - 12) / columnStep));
+    const gridWidth = (columns - 1) * columnStep + iconWidth;
+    const startX = Math.max(6, (desktopRect.width - gridWidth) / 2);
+    const heading = document.querySelector(".desktop-heading");
+    const headingBottom = heading
+      ? heading.getBoundingClientRect().bottom - desktopRect.top
+      : 38;
+    const startY = Math.max(48, headingBottom + 6);
+
+    icons.forEach((icon, index) => {
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      icon.style.left = `${startX + column * columnStep}px`;
+      icon.style.top = `${startY + row * rowStep}px`;
+    });
+    return;
+  }
+
+  const taskbarHeight = $("taskbar").offsetHeight;
   const obstacles = [
     document.querySelector(".guestlist-widget"),
     document.querySelector(".desktop-heading")
@@ -228,24 +251,16 @@ function arrangeInitialIconLayout(mobile) {
     let bestDistance = best ? 0 : Infinity;
 
     if (!best) {
-      // On phones, first look only above the icon's original position so
-      // shortcuts displaced by the guestlist widget move upward in a staggered layout.
-      const passes = mobile ? 2 : 1;
-      for (let pass = 0; pass < passes && !best; pass++) {
-        for (let y = 8; y <= maxY; y += step) {
-          if (mobile && pass === 0 && y >= desiredY) continue;
+      for (let y = 8; y <= maxY; y += step) {
+        for (let x = 8; x <= maxX; x += step) {
+          const candidate = { x, y, w, h };
+          if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
+          if (placed.some(other => overlaps(candidate, other))) continue;
 
-          for (let x = 8; x <= maxX; x += step) {
-            const candidate = { x, y, w, h };
-            if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
-            if (placed.some(other => overlaps(candidate, other))) continue;
-
-            const distance =
-              (x - desiredX) ** 2 + (y - desiredY) ** 2;
-            if (distance < bestDistance) {
-              best = candidate;
-              bestDistance = distance;
-            }
+          const distance = (x - desiredX) ** 2 + (y - desiredY) ** 2;
+          if (distance < bestDistance) {
+            best = candidate;
+            bestDistance = distance;
           }
         }
       }
