@@ -241,25 +241,36 @@
     <button class="close" data-close="shopWindow">×</button>
   </header>
 
-  <div class="shop-body">
+   <div class="shop-body">
     <h2>INSANE REVENUE SERVICE</h2>
-    <h3>IRS — DIGITAL AUDIO</h3>
-    <p>WAV + MP3 DOWNLOAD</p>
 
-    <form id="shopOrderForm">
-      <label for="shopAmount">Name your price (€)</label>
-      <input id="shopAmount" type="number" min="0" max="99999999.99"
-        step="0.01" value="0.00" required>
+    <div class="shop-catalog" id="shopCatalog">
+      <button class="shop-product" id="openDigitalDownload" type="button">
+        <img src="assets/digitaldownload.png" alt="">
+        <span>DIGITAL DOWNLOAD</span>
+      </button>
+    </div>
 
-      <div id="shopTurnstile"></div>
+    <div id="shopProductView" hidden>
+      <button id="shopBackToCatalog" type="button">BACK TO CATALOG</button>
+      <h3>IRS — DIGITAL AUDIO</h3>
+      <p>WAV + MP3 DOWNLOAD</p>
 
-      <button id="shopBuyButton" type="submit">CONTINUE</button>
-      <p id="shopStatus" aria-live="polite"></p>
-      <div id="shopDownloads" hidden>
-        <button type="button" id="shopDownloadMp3">DOWNLOAD MP3</button>
-        <button type="button" id="shopDownloadWav">DOWNLOAD WAV</button>
-      </div>
-    </form>
+      <form id="shopOrderForm">
+        <label for="shopAmount">Name your price (€)</label>
+        <input id="shopAmount" type="number" min="0" max="99999999.99"
+          step="0.01" value="0.00" required>
+
+        <div id="shopTurnstile"></div>
+
+        <button id="shopBuyButton" type="submit">CONTINUE</button>
+        <p id="shopStatus" aria-live="polite"></p>
+        <div id="shopDownloads" hidden>
+          <button type="button" id="shopDownloadMp3">DOWNLOAD MP3</button>
+          <button type="button" id="shopDownloadWav">DOWNLOAD WAV</button>
+        </div>
+      </form>
+    </div>
   </div>
 </section>
 
