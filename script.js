@@ -6,6 +6,12 @@ const desktop = $("desktop");
 const startButton = $("startButton");
 const startMenu = $("startMenu");
 
+// Set to true when the shop has products to display again.
+const SHOW_SHOP_ICON = false;
+if (!window.matchMedia("(max-width: 650px)").matches) {
+  $("openShop").hidden = !SHOW_SHOP_ICON;
+}
+
 // Keep the start menu closed on phones at startup; desktop startup stays unchanged.
 if (window.matchMedia("(max-width: 650px)").matches) startMenu.hidden = true;
 
@@ -1599,6 +1605,17 @@ const shopBuyButton = $("shopBuyButton");
 const shopDownloads = $("shopDownloads");
 const shopCatalog = $("shopCatalog");
 const shopProductView = $("shopProductView");
+const desktopDigitalDownload = !window.matchMedia("(max-width: 650px)").matches;
+
+if (desktopDigitalDownload) {
+  const host = $("desktopDigitalDownloadHost");
+  if (host && shopProductView) {
+    shopProductView.hidden = false;
+    host.append(shopProductView);
+  }
+  shopCatalog?.remove();
+  $("shopBackToCatalog")?.remove();
+}
 
 function shopHeaders() {
   return {
@@ -1613,21 +1630,22 @@ function shopSetStatus(message) {
 }
 
 function shopShowProduct() {
-  shopCatalog.hidden = true;
+  if (shopCatalog) shopCatalog.hidden = true;
   shopProductView.hidden = false;
 }
 
 function shopShowCatalog() {
+  if (!shopCatalog) return;
   shopProductView.hidden = true;
   shopCatalog.hidden = false;
 }
 
-$("openDigitalDownload").addEventListener("click", () => {
+$("openDigitalDownload")?.addEventListener("click", () => {
   shopShowProduct();
   shopInitializeTurnstile();
 });
 
-$("shopBackToCatalog").addEventListener("click", shopShowCatalog);
+$("shopBackToCatalog")?.addEventListener("click", shopShowCatalog);
 
 function shopShowDownloads(token) {
   shopDownloadToken = token;
@@ -1840,7 +1858,7 @@ async function shopHandlePaymentReturn() {
 
   if (params.get("shop") !== "return") return;
 
-  showWindow("shopWindow");
+  showWindow(desktopDigitalDownload ? "digitalDownloadWidget" : "shopWindow");
   shopShowProduct();
   shopInitializeTurnstile();
 
