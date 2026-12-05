@@ -43,6 +43,14 @@ $("quickMail").addEventListener("click", () => {
   location.href = "mailto:Bookings@momo-records.com?subject=Booking%20enquiry";
 });
 $("openSnake").addEventListener("click", () => showWindow("snakeWindow"));
+$("openSnakeDesktop").addEventListener("click", () => showWindow("snakeWindow"));
+function openMinesweeper() {
+  const frame = $("minesweeperFrame");
+  if (!frame.getAttribute("src")) frame.src = frame.dataset.src;
+  showWindow("minesweeperWindow");
+}
+$("openMinesweeper").addEventListener("click", openMinesweeper);
+$("openMinesweeperDesktop").addEventListener("click", openMinesweeper);
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
     const target = $(button.dataset.close);
