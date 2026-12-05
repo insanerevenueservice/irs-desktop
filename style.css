@@ -987,3 +987,25 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   flex: 1 1 auto;
   min-height: 0;
 }
+
+
+/* Compact phone icon grid: five short rows fit above the guestlist widget. */
+@media (max-width: 650px) {
+  .desktop-item {
+    width: 78px !important;
+    height: 50px !important;
+    min-height: 50px !important;
+    gap: 0 !important;
+    justify-content: flex-start !important;
+  }
+
+  .desktop-item img {
+    width: 38px !important;
+    height: 34px !important;
+  }
+
+  .desktop-item .item-label {
+    font-size: 9px !important;
+    line-height: 11px !important;
+  }
+}
