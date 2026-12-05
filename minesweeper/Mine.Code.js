@@ -543,6 +543,14 @@ function startMinesweeper(row, col, mineNum) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
+  window.addEventListener("message", event => {
+    if (event.origin === window.location.origin &&
+        event.source === window.parent &&
+        event.data === "MINESWEEPER_RESTORE" &&
+        currentMode === "more") {
+      exitMoreMinesweeper();
+    }
+  });
   const submitButton = document.getElementById("minesweeperSubmitScore");
   if (submitButton) submitButton.addEventListener("click", submitMinesweeperScore);
   const moreSubmitButton = document.getElementById("moreSubmitScore");
