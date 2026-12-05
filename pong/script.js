@@ -122,6 +122,8 @@ function update() {
     ballY < leftPaddleY + paddleHeight
   ) {
     ballSpeedX = -ballSpeedX;
+    ballSpeedX *= 1.02;
+    ballSpeedY *= 1.02;
   }
 
   // Check if ball collides with right paddle
@@ -131,6 +133,8 @@ function update() {
     ballY < rightPaddleY + paddleHeight
   ) {
     ballSpeedX = -ballSpeedX;
+    ballSpeedX *= 1.02;
+    ballSpeedY *= 1.02;
   }
 
   // Check if ball goes out of bounds on left or right side of canvas
