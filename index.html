@@ -76,6 +76,15 @@
   <button class="desktop-item minesweeper-shortcut" id="openMinesweeperDesktop" type="button">
     <img src="assets/minesweeper.png" alt=""><span class="item-label">Minesweeper</span>
   </button>
+  <button class="desktop-item offices-shortcut desktop-only-icon" id="openBackroomsDesktop" type="button">
+    <img src="assets/theoffices.png" alt=""><span class="item-label">The Offices</span>
+  </button>
+  <button class="desktop-item pong-shortcut desktop-only-icon" id="openPongDesktop" type="button">
+    <img src="assets/pong.png" alt=""><span class="item-label">Pong</span>
+  </button>
+  <button class="desktop-item invaders-shortcut desktop-only-icon" id="openInvadersDesktop" type="button">
+    <img src="assets/invaders.png" alt=""><span class="item-label">Space Invaders</span>
+  </button>
   <button class="desktop-item cassette-shortcut" id="screenCassette" type="button" hidden>
     <img src="assets/cassette.png" alt="">
     <span class="item-label">Recovered Tape 1</span>
@@ -201,6 +210,18 @@
     <header class="window-title"><span>MINESWEEPER</span><button class="close" data-close="minesweeperWindow">×</button></header>
     <iframe id="minesweeperFrame" title="Minesweeper game" data-src="minesweeper.html"></iframe>
   </section>
+  <section class="window embedded-game-window backrooms-window" id="backroomsWindow" hidden>
+    <header class="window-title"><span>THE OFFICES — RESTRICTED AREA</span><button class="close" data-close="backroomsWindow">×</button></header>
+    <iframe id="backroomsFrame" title="The Backrooms game" data-src="https://danielkinsner.github.io/backrooms-game/" allow="fullscreen; gamepad; pointer-lock" allowfullscreen></iframe>
+  </section>
+  <section class="window embedded-game-window pong-window" id="pongWindow" hidden>
+    <header class="window-title"><span>PONG — RECREATIONAL SOFTWARE</span><button class="close" data-close="pongWindow">×</button></header>
+    <iframe id="pongFrame" title="Pong game" data-src="pong/index.html"></iframe>
+  </section>
+  <section class="window embedded-game-window invaders-window" id="invadersWindow" hidden>
+    <header class="window-title"><span>SPACE INVADERS — RECREATIONAL SOFTWARE</span><button class="close" data-close="invadersWindow">×</button></header>
+    <iframe id="invadersFrame" title="Space Invaders game" data-src="space-invaders/index.html"></iframe>
+  </section>
 
   <section class="john-overlay" id="johnOverlay" hidden aria-label="John de Mol messages"></section>
 
@@ -224,6 +245,8 @@
       <a href="https://www.youtube.com/watch?v=K1y5akduh74" target="_blank" rel="noopener"><span class="menu-symbol">▶</span>YouTube</a>
       <button id="openSnake"><img src="assets/Snake.png" alt="">Snake 97</button>
       <button id="openMinesweeper"><img src="assets/minesweeper.png" alt="">Minesweeper</button>
+      <button id="openPong" class="desktop-only-entry"><img src="assets/pong.png" alt="">Pong</button>
+      <button id="openInvaders" class="desktop-only-entry"><img src="assets/invaders.png" alt="">Space Invaders</button>
       <div class="menu-heading">PUBLICATIONS</div>
       <!-- add the PDF to assets/zines/, set enabled to true in script.js -->
       <a id="zineMenuLink" class="zine-link" href="#" download hidden><img src="assets/Document.png" alt=""><span id="zineMenuLabel">Zine download</span></a>
