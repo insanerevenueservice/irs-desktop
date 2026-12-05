@@ -83,7 +83,9 @@ document.querySelectorAll(".window").forEach(win => {
 
 
 const DESKTOP_POSITIONS_KEY = "irs-desktop-positions";
-const MOBILE_INITIAL_LAYOUT_KEY = "irs-mobile-initial-layout-v1";
+const MOBILE_POSITIONS_KEY = "irs-mobile-positions";
+const isMobileLayout = window.matchMedia("(max-width: 650px)").matches;
+const ACTIVE_POSITIONS_KEY = isMobileLayout ? MOBILE_POSITIONS_KEY : DESKTOP_POSITIONS_KEY;
 
 function saveDesktopPositions() {
   const positions = {};
@@ -102,12 +104,12 @@ function saveDesktopPositions() {
     };
   });
 
-  localStorage.setItem(DESKTOP_POSITIONS_KEY, JSON.stringify(positions));
+  localStorage.setItem(ACTIVE_POSITIONS_KEY, JSON.stringify(positions));
 }
 
 function getSavedDesktopPositions() {
   try {
-    return JSON.parse(localStorage.getItem(DESKTOP_POSITIONS_KEY) || "{}");
+    return JSON.parse(localStorage.getItem(ACTIVE_POSITIONS_KEY) || "{}");
   } catch {
     return {};
   }
@@ -126,11 +128,10 @@ function restoreDesktopPositions(saved = getSavedDesktopPositions()) {
   });
 }
 
-const isMobileLayout = window.matchMedia("(max-width: 650px)").matches;
 const savedDesktopPositions = getSavedDesktopPositions();
 const hasSavedDesktopPositions = Object.keys(savedDesktopPositions).length > 0;
 
-if (!isMobileLayout && hasSavedDesktopPositions) {
+if (hasSavedDesktopPositions) {
   restoreDesktopPositions(savedDesktopPositions);
 }
 
@@ -217,13 +218,8 @@ function arrangeInitialIconLayout(mobile) {
 
 window.addEventListener("load", () => {
   requestAnimationFrame(() => {
-    if (isMobileLayout) {
-      if (localStorage.getItem(MOBILE_INITIAL_LAYOUT_KEY) !== "done") {
-        arrangeInitialIconLayout(true);
-        localStorage.setItem(MOBILE_INITIAL_LAYOUT_KEY, "done");
-      }
-    } else if (!hasSavedDesktopPositions) {
-      arrangeInitialIconLayout(false);
+    if (!hasSavedDesktopPositions) {
+      arrangeInitialIconLayout(isMobileLayout);
       saveDesktopPositions();
     }
   });
