@@ -6,6 +6,9 @@ const desktop = $("desktop");
 const startButton = $("startButton");
 const startMenu = $("startMenu");
 
+// Keep the start menu closed on phones at startup; desktop startup stays unchanged.
+if (window.matchMedia("(max-width: 650px)").matches) startMenu.hidden = true;
+
 
 
 document.querySelector(".virus-shortcut")?.remove();
