@@ -1,4 +1,4 @@
-## zines
+##zines
 1. Create `assets/zines/` in your repository.
 2. Upload your zine PDF there.
 3. Open `script.js` and find `const ZINE =`.
@@ -8,11 +8,12 @@
 
 The zine stays hidden until `enabled` is set to `true`.
 
-## Adding music to audio player
+##add music to audio player
 Upload MP3s into `assets/music/`. In `script.js`, find `const TRACKS = []` and add entries like:
 ```js
 const TRACKS = [
   { title: "Track title", artist: "Insane Revenue Service", src: "assets/music/track01.mp3" }
 ];
 ```
-
+##turn on shop:
+const SHOW_SHOP_ICON = false;
