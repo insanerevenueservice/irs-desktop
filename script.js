@@ -1615,6 +1615,8 @@ if (desktopDigitalDownload) {
   }
   shopCatalog?.remove();
   $("shopBackToCatalog")?.remove();
+
+  shopInitializeTurnstile();
 }
 
 function shopHeaders() {
