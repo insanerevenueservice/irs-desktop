@@ -35,6 +35,7 @@ function showWindow(id) {
   win.hidden = false;
   startMenu.hidden = true;
   bringToFront(win);
+  resetSaverTimer();
 }
 
 $("openIE").addEventListener("click", () => showWindow("videoWindow"));
@@ -76,6 +77,7 @@ document.querySelectorAll("[data-close]").forEach(button => {
         $("backroomsFrame").removeAttribute("src");
       }
       target.hidden = true;
+      resetSaverTimer();
     }
   });
 });
@@ -1117,6 +1119,22 @@ const saverConfetti = $("screensaverConfetti");
 
 function resetSaverTimer() {
   clearTimeout(saverTimer);
+
+  const gameInPlay = [
+    "snakeWindow",
+    "minesweeperWindow",
+    "invadersWindow",
+    "pongWindow",
+    "backroomsWindow"
+  ].some(id => {
+    const gameWindow = $(id);
+    return gameWindow && !gameWindow.hidden;
+  });
+
+  if (gameInPlay) {
+    if (saverActive) stopScreensaver();
+    return;
+  }
 
   if (!irsTvWindow.hidden) {
     if (saverActive) stopScreensaver();
