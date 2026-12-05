@@ -4,6 +4,7 @@ const K_FALSE = "false";
 const MINESWEEPER_SUPABASE_URL = "https://wyygbaxkwqjuloywnxns.supabase.co";
 const MINESWEEPER_SUPABASE_KEY = "sb_publishable_8iKzf4qBwlOCemlWt3H7uA_ucIFxN0Y";
 const MINESWEEPER_LEADERBOARD_URL = MINESWEEPER_SUPABASE_URL + "/rest/v1/minesweeper_leaderboard";
+const MINESWEEPER_MORE_LEADERBOARD_URL = MINESWEEPER_SUPABASE_URL + "/rest/v1/minesweeper_more_leaderboard";
 
 let row_count = 8;
 let col_count = 8;
@@ -17,6 +18,9 @@ let first_click = true;
 let rest_mine = 10;
 let oLeftBox, oRightBox, oImgFace, oMainFrame;
 let pendingScore = null;
+let pendingMoreScore = null;
+let currentMode = "normal";
+let mineCellSize = 18;
 
 const mineImages = {
   smile: "https://raw.githubusercontent.com/insanerevenueservice/minesweeper/master/images/smile.gif",
@@ -67,7 +71,7 @@ function startTimer() {
   if (game_started || game_ended) return;
   game_started = true;
   timer_id = window.setInterval(() => {
-    time_count = Math.min(999, time_count + 1);
+    time_count = Math.min(currentMode === "more" ? 9999 : 999, time_count + 1);
     oRightBox.textContent = String(time_count);
     if (time_count >= 999) stopTimer();
   }, 1000);
@@ -195,11 +199,19 @@ function endGame(won) {
   stopTimer();
   if (won) {
     oImgFace.src = mineImages.win;
-    pendingScore = time_count;
-    const scoreValue = document.getElementById("minesweeperWinningTime");
-    const submitPanel = document.getElementById("minesweeperSubmit");
-    if (scoreValue) scoreValue.textContent = time_count + " seconds";
-    if (submitPanel) submitPanel.hidden = false;
+    if (currentMode === "more") {
+      pendingMoreScore = time_count;
+      const scoreValue = document.getElementById("moreWinningTime");
+      const submitPanel = document.getElementById("moreSubmit");
+      if (scoreValue) scoreValue.textContent = time_count + " seconds";
+      if (submitPanel) submitPanel.hidden = false;
+    } else {
+      pendingScore = time_count;
+      const scoreValue = document.getElementById("minesweeperWinningTime");
+      const submitPanel = document.getElementById("minesweeperSubmit");
+      if (scoreValue) scoreValue.textContent = time_count + " seconds";
+      if (submitPanel) submitPanel.hidden = false;
+    }
     revealAllMines(true);
   } else {
     oImgFace.src = mineImages.blast;
@@ -225,8 +237,8 @@ function MineButton(value, index) {
   const cell = document.createElement("div");
   cell.id = "mine_" + index;
   cell.className = "mine_up";
-  cell.style.width = "18px";
-  cell.style.height = "18px";
+  cell.style.width = mineCellSize + "px";
+  cell.style.height = mineCellSize + "px";
   cell.dataset.mineValue = String(value);
   cell.dataset.expanded = K_FALSE;
   cell.dataset.marked = K_FALSE;
@@ -319,7 +331,7 @@ function MineArea() {
 function MainFrame() {
   const container = document.createElement("div");
   container.className = "main_container";
-  container.style.width = (24 * col_count + 6) + "px";
+  container.style.width = ((mineCellSize + 6) * col_count + 6) + "px";
   container.append(FunctionBar(), MineArea());
   return container;
 }
@@ -332,10 +344,15 @@ function RefreshMainFrame() {
   first_click = true;
   rest_mine = mine_count;
   pendingScore = null;
+  pendingMoreScore = null;
   const panel = document.getElementById("minesweeperSubmit");
   if (panel) panel.hidden = true;
+  const morePanel = document.getElementById("moreSubmit");
+  if (morePanel) morePanel.hidden = true;
   const status = document.getElementById("minesweeperSubmitStatus");
   if (status) status.textContent = "";
+  const moreStatus = document.getElementById("moreSubmitStatus");
+  if (moreStatus) moreStatus.textContent = "";
   mine_array = createMineArray();
   const playground = document.getElementById("playground");
   const oldFrame = oMainFrame;
@@ -408,6 +425,109 @@ async function submitMinesweeperScore() {
   }
 }
 
+async function loadMoreMinesweeperLeaderboard() {
+  const list = document.getElementById("moreLeaderboardList");
+  if (!list) return;
+  list.textContent = "LOADING...";
+  try {
+    const response = await fetch(
+      MINESWEEPER_MORE_LEADERBOARD_URL +
+      "?select=player_name,time_seconds&order=time_seconds.asc,created_at.asc&limit=10",
+      { headers: { apikey: MINESWEEPER_SUPABASE_KEY } }
+    );
+    if (!response.ok) throw new Error(await response.text());
+    const scores = await response.json();
+    list.replaceChildren();
+    if (!scores.length) {
+      list.textContent = "NO TIMES YET — BE THE FIRST!";
+      return;
+    }
+    scores.forEach((entry, index) => {
+      const item = document.createElement("li");
+      item.textContent = (index + 1) + ". " + entry.player_name + " — " + entry.time_seconds + "s";
+      list.appendChild(item);
+    });
+  } catch (error) {
+    list.textContent = "LEADERBOARD UNAVAILABLE — CHECK SUPABASE SETUP";
+    console.error("I WANT MORE leaderboard:", error);
+  }
+}
+
+async function submitMoreMinesweeperScore() {
+  const nameInput = document.getElementById("morePlayerName");
+  const status = document.getElementById("moreSubmitStatus");
+  const button = document.getElementById("moreSubmitScore");
+  const name = nameInput.value.trim();
+  if (!name || name.length > 16) {
+    status.textContent = "ENTER A NAME (1–16 CHARACTERS)";
+    return;
+  }
+  if (pendingMoreScore === null) return;
+
+  button.disabled = true;
+  status.textContent = "SUBMITTING...";
+  try {
+    const response = await fetch(MINESWEEPER_MORE_LEADERBOARD_URL, {
+      method: "POST",
+      headers: {
+        apikey: MINESWEEPER_SUPABASE_KEY,
+        Authorization: "Bearer " + MINESWEEPER_SUPABASE_KEY,
+        "Content-Type": "application/json",
+        Prefer: "return=minimal"
+      },
+      body: JSON.stringify({ player_name: name, time_seconds: pendingMoreScore })
+    });
+    if (!response.ok) throw new Error(await response.text());
+    status.textContent = "TIME SAVED!";
+    pendingMoreScore = null;
+    await loadMoreMinesweeperLeaderboard();
+  } catch (error) {
+    status.textContent = "SUBMISSION FAILED — TRY AGAIN";
+    console.error("I WANT MORE score submission:", error);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function enterMoreMinesweeper() {
+  currentMode = "more";
+  document.body.classList.add("more-mode");
+  document.getElementById("minesweeperLeaderboard").hidden = true;
+  document.getElementById("moreLeaderboard").style.display = "block";
+  document.getElementById("enterMoreMinesweeper").hidden = true;
+  document.getElementById("exitMoreMinesweeper").style.display = "inline-block";
+  window.parent.postMessage("MINESWEEPER_EXPAND", window.location.origin);
+
+  // Fit a dense, device-specific board to the available viewport.
+  mineCellSize = 18;
+  const availableWidth = Math.max(240, window.innerWidth - 24);
+  const availableHeight = Math.max(300, window.innerHeight - 150);
+  col_count = Math.max(8, Math.floor(availableWidth / (mineCellSize + 6)));
+  row_count = Math.max(8, Math.floor(availableHeight / (mineCellSize + 6)));
+  mine_count = Math.max(10, Math.floor(row_count * col_count * 0.16));
+  rest_mine = mine_count;
+  document.getElementById("minesweeperSubmit").hidden = true;
+  document.getElementById("moreSubmit").hidden = true;
+  RefreshMainFrame();
+  loadMoreMinesweeperLeaderboard();
+}
+
+function exitMoreMinesweeper() {
+  currentMode = "normal";
+  document.body.classList.remove("more-mode");
+  document.getElementById("minesweeperLeaderboard").hidden = false;
+  document.getElementById("moreLeaderboard").style.display = "none";
+  document.getElementById("enterMoreMinesweeper").hidden = false;
+  document.getElementById("exitMoreMinesweeper").style.display = "none";
+  window.parent.postMessage("MINESWEEPER_RESTORE", window.location.origin);
+  mineCellSize = 18;
+  row_count = 8;
+  col_count = 8;
+  mine_count = 10;
+  rest_mine = mine_count;
+  RefreshMainFrame();
+}
+
 function startMinesweeper(row, col, mineNum) {
   row_count = row;
   col_count = col;
@@ -423,6 +543,14 @@ function startMinesweeper(row, col, mineNum) {
 document.addEventListener("DOMContentLoaded", () => {
   const submitButton = document.getElementById("minesweeperSubmitScore");
   if (submitButton) submitButton.addEventListener("click", submitMinesweeperScore);
+  const moreSubmitButton = document.getElementById("moreSubmitScore");
+  if (moreSubmitButton) moreSubmitButton.addEventListener("click", submitMoreMinesweeperScore);
+  document.getElementById("enterMoreMinesweeper")?.addEventListener("click", enterMoreMinesweeper);
+  document.getElementById("exitMoreMinesweeper")?.addEventListener("click", exitMoreMinesweeper);
+  const moreNameInput = document.getElementById("morePlayerName");
+  if (moreNameInput) moreNameInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") submitMoreMinesweeperScore();
+  });
   const nameInput = document.getElementById("minesweeperPlayerName");
   if (nameInput) nameInput.addEventListener("keydown", event => {
     if (event.key === "Enter") submitMinesweeperScore();
