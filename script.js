@@ -219,7 +219,7 @@ function arrangeInitialIconLayout(mobile) {
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+window.addEventListener("load", () => {
   requestAnimationFrame(() => {
     const mobile = window.matchMedia("(max-width: 650px)").matches;
     const mobileFirstLayoutKey = "irs-mobile-initial-layout-done";
