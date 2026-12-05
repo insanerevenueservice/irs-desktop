@@ -54,6 +54,16 @@ function openMinesweeper() {
 }
 $("openMinesweeper").addEventListener("click", openMinesweeper);
 $("openMinesweeperDesktop").addEventListener("click", openMinesweeper);
+function openEmbeddedGame(windowId, frameId) {
+  const frame = $(frameId);
+  if (!frame.getAttribute("src")) frame.src = frame.dataset.src;
+  showWindow(windowId);
+}
+$("openBackroomsDesktop").addEventListener("click", () => openEmbeddedGame("backroomsWindow", "backroomsFrame"));
+$("openPongDesktop").addEventListener("click", () => openEmbeddedGame("pongWindow", "pongFrame"));
+$("openInvadersDesktop").addEventListener("click", () => openEmbeddedGame("invadersWindow", "invadersFrame"));
+$("openPong").addEventListener("click", () => openEmbeddedGame("pongWindow", "pongFrame"));
+$("openInvaders").addEventListener("click", () => openEmbeddedGame("invadersWindow", "invadersFrame"));
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
     const target = $(button.dataset.close);
