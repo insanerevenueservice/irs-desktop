@@ -72,6 +72,9 @@ document.querySelectorAll("[data-close]").forEach(button => {
         target.classList.remove("is-expanded");
         $("minesweeperFrame").contentWindow?.postMessage("MINESWEEPER_RESTORE", location.origin);
       }
+      if (target.id === "backroomsWindow") {
+        $("backroomsFrame").removeAttribute("src");
+      }
       target.hidden = true;
     }
   });
