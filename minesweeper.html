@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minesweeper</title>
+  <link rel="stylesheet" href="minesweeper/Mine.Style.css">
+  <style>
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      box-sizing: border-box;
+      min-height: 100vh;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: #c0c0c0;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    #restartMinesweeper {
+      padding: 5px 16px;
+      border: 2px outset #eee;
+      background: #c0c0c0;
+      color: #111;
+      font: bold 12px Tahoma, Arial, sans-serif;
+      cursor: pointer;
+    }
+    #playground { width: 100%; display: flex; justify-content: center; overflow: auto; }
+  </style>
+  <script src="minesweeper/Mine.Code.js"></script>
+</head>
+<body>
+  <button id="restartMinesweeper" type="button" onclick="RefreshMainFrame()">Restart</button>
+  <div id="playground"></div>
+  <script>
+    var the_row = 8, the_col = 8, the_mine = 10;
+    startMinesweeper(the_row, the_col, the_mine);
+  </script>
+</body>
+</html>
