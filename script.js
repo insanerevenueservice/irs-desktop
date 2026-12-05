@@ -343,22 +343,67 @@ function renderPlaylist() {
     playlist.append(li);
   });
 }
+let audioContext = null;
+let audioGain = null;
+let audioSource = null;
+
+function setupAudioVolume() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) {
+    audio.volume = Number($("volume").value);
+    return false;
+  }
+
+  try {
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+      audioSource = audioContext.createMediaElementSource(audio);
+      audioGain = audioContext.createGain();
+      audioSource.connect(audioGain);
+      audioGain.connect(audioContext.destination);
+      audio.volume = 1;
+      audioGain.gain.value = Number($("volume").value);
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+    return true;
+  } catch (error) {
+    console.error("AUDIO VOLUME CONTROL ERROR:", error);
+    audio.volume = Number($("volume").value);
+    return false;
+  }
+}
+
 function loadTrack(index, playNow=false) {
   current = (index + TRACKS.length) % TRACKS.length;
   audio.src = TRACKS[current].src;
   $("trackName").textContent = TRACKS[current].title.toUpperCase();
   renderPlaylist();
-  if (playNow) audio.play().catch(() => {});
+  if (playNow) {
+    setupAudioVolume();
+    audio.play().catch(() => {});
+  }
 }
 $("play").addEventListener("click", () => {
   if (current < 0) loadTrack(0);
+  setupAudioVolume();
   audio.play().catch(() => {});
 });
 $("pause").addEventListener("click", () => audio.pause());
 $("stop").addEventListener("click", () => { audio.pause(); audio.currentTime = 0; });
 $("prev").addEventListener("click", () => loadTrack(current-1, true));
 $("next").addEventListener("click", () => loadTrack(current+1, true));
-$("volume").addEventListener("input", e => audio.volume = Number(e.target.value));
+$("volume").addEventListener("input", e => {
+  const volume = Number(e.target.value);
+  if (setupAudioVolume() && audioGain) {
+    audioGain.gain.setTargetAtTime(volume, audioContext.currentTime, 0.015);
+  } else {
+    audio.volume = volume;
+  }
+});
 $("seek").addEventListener("input", e => {
   if (audio.duration) audio.currentTime = audio.duration * Number(e.target.value) / 100;
 });
@@ -369,6 +414,7 @@ audio.addEventListener("timeupdate", () => {
 });
 audio.addEventListener("ended", () => loadTrack(current+1, true));
 renderPlaylist();
+// Volume is applied through Web Audio on iOS; this remains the fallback default.
 audio.volume = 0.7;
 
 // Snake game.
