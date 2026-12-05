@@ -91,6 +91,11 @@ document.querySelectorAll(".window").forEach(win => {
       window.matchMedia("(max-width: 650px)").matches;
     win.style.transform = scaledSnake ? "scale(0.85)" : "none";
     win.style.transformOrigin = scaledSnake ? "top left" : "";
+    if (win.id === "guestlistWindow" &&
+        window.matchMedia("(max-width: 650px)").matches) {
+      win.style.bottom = "auto";
+      win.style.height = r.height + "px";
+    }
     win.style.left = (r.left - d.left) + "px";
     win.style.top = (r.top - d.top) + "px";
     drag = { x:e.clientX, y:e.clientY, left:parseFloat(win.style.left), top:parseFloat(win.style.top) };
@@ -217,23 +222,30 @@ function arrangeInitialIconLayout(mobile) {
       desiredX >= 8 && desiredY >= 8 &&
       desiredX <= maxX && desiredY <= maxY &&
       !obstacles.some(obstacle => overlaps(current, obstacle)) &&
-      (mobile || !placed.some(other => overlaps(current, other)));
+      !placed.some(other => overlaps(current, other));
 
     let best = currentIsValid ? current : null;
     let bestDistance = best ? 0 : Infinity;
 
     if (!best) {
-      for (let y = 8; y <= maxY; y += step) {
-        for (let x = 8; x <= maxX; x += step) {
-          const candidate = { x, y, w, h };
-          if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
-          if (!mobile && placed.some(other => overlaps(candidate, other))) continue;
+      // On phones, first look only above the icon's original position so
+      // shortcuts displaced by the guestlist widget move upward in a staggered layout.
+      const passes = mobile ? 2 : 1;
+      for (let pass = 0; pass < passes && !best; pass++) {
+        for (let y = 8; y <= maxY; y += step) {
+          if (mobile && pass === 0 && y >= desiredY) continue;
 
-          const distance =
-            (x - desiredX) ** 2 + (y - desiredY) ** 2;
-          if (distance < bestDistance) {
-            best = candidate;
-            bestDistance = distance;
+          for (let x = 8; x <= maxX; x += step) {
+            const candidate = { x, y, w, h };
+            if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
+            if (placed.some(other => overlaps(candidate, other))) continue;
+
+            const distance =
+              (x - desiredX) ** 2 + (y - desiredY) ** 2;
+            if (distance < bestDistance) {
+              best = candidate;
+              bestDistance = distance;
+            }
           }
         }
       }
@@ -242,7 +254,7 @@ function arrangeInitialIconLayout(mobile) {
     if (best) {
       icon.style.left = `${best.x}px`;
       icon.style.top = `${best.y}px`;
-      if (!mobile) placed.push(best);
+      placed.push(best);
     }
   });
 }
@@ -250,7 +262,7 @@ function arrangeInitialIconLayout(mobile) {
 window.addEventListener("load", () => {
   requestAnimationFrame(() => {
     const mobile = window.matchMedia("(max-width: 650px)").matches;
-    const mobileFirstLayoutKey = "irs-mobile-initial-layout-done";
+    const mobileFirstLayoutKey = "irs-mobile-initial-layout-done-v2";
 
     if (mobile) {
       if (localStorage.getItem(mobileFirstLayoutKey) !== "done") {
