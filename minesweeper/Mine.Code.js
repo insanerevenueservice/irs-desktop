@@ -210,15 +210,13 @@ function endGame(won) {
 function revealAllMines(won) {
   for (let i = 0; i < row_count * col_count; i++) {
     const cell = document.getElementById("mine_" + i);
-    if (mine_array[i] === 9 && cell.dataset.marked !== K_TRUE) {
+    if (mine_array[i] === 9) {
       cell.className = "mine_down_bomb";
-      setCellContent(cell, mineImages.bomb, "Mine");
-    } else if (mine_array[i] !== 9 && cell.dataset.marked === K_TRUE) {
+      setCellContent(cell, won || cell.dataset.marked === K_TRUE ? mineImages.flag : mineImages.bomb,
+        won || cell.dataset.marked === K_TRUE ? "Flagged mine" : "Mine");
+    } else if (!won && cell.dataset.marked === K_TRUE) {
       cell.className = "mine_down_bomb";
       setCellContent(cell, mineImages.error, "Incorrect flag");
-    } else if (mine_array[i] === 9 && cell.dataset.marked === K_TRUE) {
-      cell.className = "mine_down_bomb";
-      setCellContent(cell, mineImages.flag, "Correct flag");
     }
   }
 }
