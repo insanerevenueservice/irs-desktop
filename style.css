@@ -835,6 +835,35 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   top: 57%;
   z-index: 2;
 }
+/* Desktop-only digital download widget */
+.digital-download-widget {
+  top: 16px;
+  left: 16px;
+  transform: none;
+  width: 300px;
+  text-align: center;
+  z-index: 6;
+}
+
+.digital-download-widget .shop-body {
+  padding: 8px 4px 2px;
+}
+
+.digital-download-widget .shop-body h3 {
+  margin: 8px 0;
+}
+
+.digital-download-widget .shop-body p,
+.digital-download-widget .shop-body label {
+  font-size: 12px;
+}
+
+@media (max-width: 650px) {
+  .digital-download-widget {
+    display: none;
+  }
+}
+
 /* SHOP.exe */
 .shop-shortcut {
   left: 17%;
