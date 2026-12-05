@@ -227,7 +227,7 @@ function arrangeInitialIconLayout(mobile) {
 
   const taskbarHeight = $("taskbar").offsetHeight;
   const obstacles = [
-    document.querySelector(".guestlist-widget"),
+    ...document.querySelectorAll(".guestlist-widget"),
     document.querySelector(".desktop-heading")
   ].filter(el => el && getComputedStyle(el).display !== "none").map(el => {
     const r = el.getBoundingClientRect();
