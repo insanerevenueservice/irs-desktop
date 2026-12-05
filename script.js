@@ -82,7 +82,7 @@ document.querySelectorAll(".window").forEach(win => {
 });
 
 
-const DESKTOP_POSITIONS_KEY = "irs-desktop-positions";
+const DESKTOP_POSITIONS_KEY = "irs-desktop-positions-v2";
 
 function saveDesktopPositions() {
   const positions = {};
