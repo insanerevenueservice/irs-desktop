@@ -1009,3 +1009,39 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
     line-height: 11px !important;
   }
 }
+
+
+/* Desktop-only game windows and shortcuts */
+.offices-shortcut { left: 8%; top: 76%; }
+.pong-shortcut { left: 86%; top: 60%; }
+.invaders-shortcut { left: 86%; top: 78%; }
+.embedded-game-window {
+  display: flex;
+  flex-direction: column;
+  min-width: 280px;
+  min-height: 220px;
+}
+.embedded-game-window iframe {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  border: 0;
+  background: #c0c0c0;
+}
+.backrooms-window {
+  width: min(1100px, calc(100vw - 40px));
+  height: min(760px, calc(100dvh - var(--taskbar-h) - 30px));
+}
+.pong-window {
+  width: min(660px, calc(100vw - 40px));
+  height: min(520px, calc(100dvh - var(--taskbar-h) - 30px));
+}
+.invaders-window {
+  width: min(620px, calc(100vw - 40px));
+  height: min(780px, calc(100dvh - var(--taskbar-h) - 30px));
+}
+@media (max-width: 650px) {
+  .desktop-only-icon,
+  .desktop-only-entry { display: none !important; }
+}
