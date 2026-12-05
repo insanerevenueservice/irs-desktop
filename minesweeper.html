@@ -16,9 +16,10 @@
       align-items: center;
       gap: 8px;
       background: #c0c0c0;
-      font-family: Tahoma, Arial, sans-serif;
+      color: #111;
+      font: 12px Tahoma, Arial, sans-serif;
     }
-    #restartMinesweeper {
+    #restartMinesweeper, #minesweeperSubmitScore {
       padding: 5px 16px;
       border: 2px outset #eee;
       background: #c0c0c0;
@@ -27,15 +28,43 @@
       cursor: pointer;
     }
     #playground { width: 100%; display: flex; justify-content: center; overflow: auto; }
+    #minesweeperLeaderboard {
+      width: min(100%, 300px);
+      box-sizing: border-box;
+      padding: 8px;
+      border: 2px inset #eee;
+      background: #c0c0c0;
+    }
+    #minesweeperLeaderboard h2 { margin: 0 0 6px; font-size: 13px; }
+    #minesweeperLeaderboard ol { margin: 0; padding-left: 24px; }
+    #minesweeperLeaderboard li { padding: 2px 0; }
+    #minesweeperSubmit { width: min(100%, 300px); text-align: center; }
+    #minesweeperSubmit input {
+      box-sizing: border-box;
+      width: 130px;
+      margin: 0 4px;
+      padding: 4px;
+    }
+    #minesweeperSubmitStatus { display: block; min-height: 15px; margin-top: 4px; }
   </style>
   <script src="minesweeper/Mine.Code.js"></script>
 </head>
 <body>
   <button id="restartMinesweeper" type="button" onclick="RefreshMainFrame()">Restart</button>
   <div id="playground"></div>
+  <section id="minesweeperSubmit" hidden>
+    <strong>NEW BEST RUN: <span id="minesweeperWinningTime"></span></strong>
+    <p>Enter your name for the leaderboard.</p>
+    <input id="minesweeperPlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
+    <button id="minesweeperSubmitScore" type="button">SUBMIT TIME</button>
+    <span id="minesweeperSubmitStatus" aria-live="polite"></span>
+  </section>
+  <section id="minesweeperLeaderboard">
+    <h2>MINESWEEPER — FASTEST TIMES</h2>
+    <ol id="minesweeperLeaderboardList"><li>LOADING...</li></ol>
+  </section>
   <script>
-    var the_row = 8, the_col = 8, the_mine = 10;
-    startMinesweeper(the_row, the_col, the_mine);
+    startMinesweeper(8, 8, 10);
   </script>
 </body>
 </html>
