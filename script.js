@@ -83,17 +83,12 @@ document.querySelectorAll(".window").forEach(win => {
 
 
 const DESKTOP_POSITIONS_KEY = "irs-desktop-positions";
-const MOBILE_POSITIONS_KEY = "irs-mobile-positions";
-const isMobileLayout = window.matchMedia("(max-width: 650px)").matches;
-const ACTIVE_POSITIONS_KEY = isMobileLayout ? MOBILE_POSITIONS_KEY : DESKTOP_POSITIONS_KEY;
 
 function saveDesktopPositions() {
   const positions = {};
   const bounds = desktop.getBoundingClientRect();
 
   document.querySelectorAll(".desktop-item").forEach(icon => {
-    if (icon.hidden || getComputedStyle(icon).display === "none") return;
-
     const rect = icon.getBoundingClientRect();
     const key = [...icon.classList].find(c => c !== "desktop-item");
     if (!key) return;
@@ -104,35 +99,27 @@ function saveDesktopPositions() {
     };
   });
 
-  localStorage.setItem(ACTIVE_POSITIONS_KEY, JSON.stringify(positions));
+  localStorage.setItem(DESKTOP_POSITIONS_KEY, JSON.stringify(positions));
 }
 
-function getSavedDesktopPositions() {
-  try {
-    return JSON.parse(localStorage.getItem(ACTIVE_POSITIONS_KEY) || "{}");
-  } catch {
-    return {};
-  }
-}
-
-function restoreDesktopPositions(saved = getSavedDesktopPositions()) {
+function restoreDesktopPositions() {
+  const saved = JSON.parse(
+    localStorage.getItem(DESKTOP_POSITIONS_KEY) || "{}"
+  );
   const bounds = desktop.getBoundingClientRect();
 
   document.querySelectorAll(".desktop-item").forEach(icon => {
     const key = [...icon.classList].find(c => c !== "desktop-item");
     const pos = saved[key];
-    if (!pos || icon.hidden) return;
+    if (!pos) return;
 
     icon.style.left = `${pos.x * bounds.width}px`;
     icon.style.top = `${pos.y * bounds.height}px`;
   });
 }
 
-const savedDesktopPositions = getSavedDesktopPositions();
-const hasSavedDesktopPositions = Object.keys(savedDesktopPositions).length > 0;
-
-if (hasSavedDesktopPositions) {
-  restoreDesktopPositions(savedDesktopPositions);
+if (!window.matchMedia("(max-width: 650px)").matches) {
+  restoreDesktopPositions();
 }
 
 function arrangeInitialIconLayout(mobile) {
@@ -176,34 +163,20 @@ function arrangeInitialIconLayout(mobile) {
     const h = icon.offsetHeight;
     const maxX = desktopRect.width - w - 8;
     const maxY = desktopRect.height - taskbarHeight - h - 8;
+    let best = null;
+    let bestDistance = Infinity;
 
-    const current = { x: desiredX, y: desiredY, w, h };
-    const currentIsValid =
-      current.x >= 8 &&
-      current.y >= 8 &&
-      current.x <= maxX &&
-      current.y <= maxY &&
-      !obstacles.some(obstacle => overlaps(current, obstacle)) &&
-      (mobile || !placed.some(other => overlaps(current, other)));
+    for (let y = 8; y <= maxY; y += step) {
+      for (let x = 8; x <= maxX; x += step) {
+        const candidate = { x, y, w, h };
+        if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
+        if (!mobile && placed.some(other => overlaps(candidate, other))) continue;
 
-    let best = currentIsValid ? current : null;
-    let bestDistance = currentIsValid ? 0 : Infinity;
-
-    if (!currentIsValid) {
-      for (let y = 8; y <= maxY; y += step) {
-        for (let x = 8; x <= maxX; x += step) {
-          const candidate = { x, y, w, h };
-
-          if (obstacles.some(obstacle => overlaps(candidate, obstacle))) continue;
-          if (!mobile && placed.some(other => overlaps(candidate, other))) continue;
-
-          const distance =
-            (x - desiredX) ** 2 + (y - desiredY) ** 2;
-
-          if (distance < bestDistance) {
-            best = candidate;
-            bestDistance = distance;
-          }
+        const distance =
+          (x - desiredX) ** 2 + (y - desiredY) ** 2;
+        if (distance < bestDistance) {
+          best = candidate;
+          bestDistance = distance;
         }
       }
     }
@@ -218,111 +191,19 @@ function arrangeInitialIconLayout(mobile) {
 
 window.addEventListener("load", () => {
   requestAnimationFrame(() => {
-    if (!hasSavedDesktopPositions) {
-      arrangeInitialIconLayout(isMobileLayout);
+    const mobile = window.matchMedia("(max-width: 650px)").matches;
+    const mobileFirstLayoutKey = "irs-mobile-initial-layout-done";
+
+    if (mobile) {
+      if (localStorage.getItem(mobileFirstLayoutKey) !== "done") {
+        arrangeInitialIconLayout(true);
+        localStorage.setItem(mobileFirstLayoutKey, "done");
+      }
+    } else if (!localStorage.getItem(DESKTOP_POSITIONS_KEY)) {
+      arrangeInitialIconLayout(false);
       saveDesktopPositions();
     }
   });
-}, { once: true });
-
-document.querySelectorAll(".desktop-item").forEach(icon => {
-    const rect = icon.getBoundingClientRect();
-    const key = [...icon.classList].find(c => c !== "desktop-item");
-    if (!key) return;
-
-    positions[key] = {
-      x: (rect.left - bounds.left) / bounds.width,
-      y: (rect.top - bounds.top) / bounds.height
-    };
-  });
-
-  localStorage.setItem(DESKTOP_POSITIONS_KEY, JSON.stringify(positions));
-}
-
-function restoreDesktopPositions() {
-  const saved = JSON.parse(
-    localStorage.getItem(DESKTOP_POSITIONS_KEY) || "{}"
-  );
-  const bounds = desktop.getBoundingClientRect();
-
-  document.querySelectorAll(".desktop-item").forEach(icon => {
-    const key = [...icon.classList].find(c => c !== "desktop-item");
-    const pos = saved[key];
-    if (!pos) return;
-
-    icon.style.left = `${pos.x * bounds.width}px`;
-    icon.style.top = `${pos.y * bounds.height}px`;
-  });
-}
-
-if (!window.matchMedia("(max-width: 650px)").matches) {
-  restoreDesktopPositions();
-}
-
-function arrangeIconsAroundWindows() {
-  const desktopRect = desktop.getBoundingClientRect();
-  const taskbarHeight = $("taskbar").offsetHeight;
-  const icons = [...document.querySelectorAll(".desktop-item")];
-
-  const obstacles = [
-    document.querySelector(".guestlist-widget"),
-    document.querySelector(".desktop-heading")
-  ].filter(Boolean).map(el => {
-    const r = el.getBoundingClientRect();
-    return {
-      x: r.left - desktopRect.left - 8,
-      y: r.top - desktopRect.top - 8,
-      w: r.width + 16,
-      h: r.height + 16
-    };
-  });
-
-  const step = 12;
-  const maxY = desktopRect.height - taskbarHeight - 10;
-
-  function overlaps(a, b) {
-    const gap = 10;
-    return (
-      a.x < b.x + b.w + gap &&
-      a.x + a.w + gap > b.x &&
-      a.y < b.y + b.h + gap &&
-      a.y + a.h + gap > b.y
-    );
-  }
-
-  icons.forEach(icon => {
-    const current = icon.getBoundingClientRect();
-    const desiredX = current.left - desktopRect.left;
-    const desiredY = current.top - desktopRect.top;
-    const w = icon.offsetWidth;
-    const h = icon.offsetHeight;
-    const candidates = [];
-
-    for (let y = 8; y <= maxY - h; y += step) {
-      for (let x = 8; x <= desktopRect.width - w - 8; x += step) {
-        const candidate = { x, y, w, h };
-
-        if (!obstacles.some(o => overlaps(candidate, o))) {
-          const distance =
-            (x - desiredX) ** 2 + (y - desiredY) ** 2;
-
-          candidates.push({ ...candidate, distance });
-        }
-      }
-    }
-
-    candidates.sort((a, b) => a.distance - b.distance);
-
-    if (candidates.length) {
-      const spot = candidates[0];
-      icon.style.left = `${spot.x}px`;
-      icon.style.top = `${spot.y}px`;
-    }
-  });
-}
-
-window.addEventListener("load", () => {
-  requestAnimationFrame(arrangeIconsAroundWindows);
 }, { once: true });
 
 document.querySelectorAll(".desktop-item").forEach(icon => {
