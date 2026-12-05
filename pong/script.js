@@ -117,6 +117,7 @@ function update() {
 
   // Check if ball collides with left paddle
   if (
+    ballSpeedX < 0 &&
     ballX - ballRadius < paddleWidth &&
     ballY > leftPaddleY &&
     ballY < leftPaddleY + paddleHeight
@@ -128,6 +129,7 @@ function update() {
 
   // Check if ball collides with right paddle
   if (
+    ballSpeedX > 0 &&
     ballX + ballRadius > canvas.width - paddleWidth &&
     ballY > rightPaddleY &&
     ballY < rightPaddleY + paddleHeight
@@ -165,8 +167,8 @@ function playerWin(player) {
 function reset() {
   ballX = canvas.width / 2;
   ballY = canvas.height / 2;
-  ballSpeedX = -ballSpeedX;
-  ballSpeedY = Math.random() * 10 - 5;
+  ballSpeedX = ballSpeedX < 0 ? 5 : -5;
+  ballSpeedY = Math.random() < 0.5 ? -5 : 5;
 }
 
 // Draw objects on canvas
