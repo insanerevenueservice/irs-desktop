@@ -966,3 +966,24 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
     height: min(390px, calc(100dvh - var(--taskbar-h) - 12px));
   }
 }
+
+
+/* I WANT MORE Minesweeper full-screen mode */
+.minesweeper-window.is-expanded {
+  position: fixed !important;
+  inset: 0 !important;
+  left: 0 !important;
+  top: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+  border-radius: 0 !important;
+  z-index: 9999 !important;
+}
+.minesweeper-window.is-expanded iframe {
+  flex: 1 1 auto;
+  min-height: 0;
+}
