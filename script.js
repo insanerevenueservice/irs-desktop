@@ -54,8 +54,25 @@ $("openMinesweeperDesktop").addEventListener("click", openMinesweeper);
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
     const target = $(button.dataset.close);
-    if (target) target.hidden = true;
+    if (target) {
+      if (target.id === "minesweeperWindow") {
+        target.classList.remove("is-expanded");
+        $("minesweeperFrame").contentWindow?.postMessage("MINESWEEPER_RESTORE", location.origin);
+      }
+      target.hidden = true;
+    }
   });
+});
+
+window.addEventListener("message", event => {
+  const frame = $("minesweeperFrame");
+  if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+  if (event.data === "MINESWEEPER_EXPAND") {
+    $("minesweeperWindow").classList.add("is-expanded");
+    bringToFront($("minesweeperWindow"));
+  } else if (event.data === "MINESWEEPER_RESTORE") {
+    $("minesweeperWindow").classList.remove("is-expanded");
+  }
 });
 
 
