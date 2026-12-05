@@ -27,7 +27,26 @@
       font: bold 12px Tahoma, Arial, sans-serif;
       cursor: pointer;
     }
-    #playground { width: 100%; display: flex; justify-content: center; overflow: auto; }
+    #gameActions { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; width: 100%; }
+    #playground { width: 100%; display: flex; justify-content: center; overflow: auto; flex: 1 1 auto; }
+    #enterMoreMinesweeper, #exitMoreMinesweeper {
+      padding: 6px 16px; border: 2px outset #eee; background: #c0c0c0;
+      color: #111; font: bold 12px Tahoma, Arial, sans-serif; cursor: pointer;
+    }
+    #exitMoreMinesweeper { display: none; }
+    body.more-mode { min-height: 100dvh; height: 100dvh; padding: 4px; gap: 4px; overflow: auto; }
+    body.more-mode #restartMinesweeper { display: none; }
+    body.more-mode #exitMoreMinesweeper { display: inline-block; }
+    body.more-mode #minesweeperLeaderboard { display: none; }
+    body.more-mode #moreLeaderboard { display: block; }
+    #moreLeaderboard { display: none; width: min(100%, 360px); box-sizing: border-box; padding: 8px; border: 2px inset #eee; background: #c0c0c0; }
+    #moreLeaderboard h2 { margin: 0 0 6px; font-size: 13px; }
+    #moreLeaderboard ol { margin: 0; padding-left: 24px; }
+    #moreLeaderboard li { padding: 2px 0; }
+    #moreSubmit { width: min(100%, 340px); text-align: center; }
+    #moreSubmit input { box-sizing: border-box; width: 130px; margin: 0 4px; padding: 4px; }
+    #moreSubmitStatus { display: block; min-height: 15px; margin-top: 4px; }
+    body.more-mode #playground { flex: 0 0 auto; overflow: visible; }
     #minesweeperLeaderboard {
       width: min(100%, 300px);
       box-sizing: border-box;
@@ -50,7 +69,11 @@
   <script src="minesweeper/Mine.Code.js"></script>
 </head>
 <body>
-  <button id="restartMinesweeper" type="button" onclick="RefreshMainFrame()">Restart</button>
+  <div id="gameActions">
+    <button id="restartMinesweeper" type="button" onclick="RefreshMainFrame()">Restart</button>
+    <button id="enterMoreMinesweeper" type="button">I WANT MORE.</button>
+    <button id="exitMoreMinesweeper" type="button">BACK TO NORMAL MINESWEEPER</button>
+  </div>
   <div id="playground"></div>
   <section id="minesweeperSubmit" hidden>
     <strong>NEW BEST RUN: <span id="minesweeperWinningTime"></span></strong>
@@ -62,6 +85,17 @@
   <section id="minesweeperLeaderboard">
     <h2>MINESWEEPER — FASTEST TIMES</h2>
     <ol id="minesweeperLeaderboardList"><li>LOADING...</li></ol>
+  </section>
+  <section id="moreSubmit" hidden>
+    <strong>NEW I WANT MORE RECORD: <span id="moreWinningTime"></span></strong>
+    <p>Enter your name for the I WANT MORE leaderboard.</p>
+    <input id="morePlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
+    <button id="moreSubmitScore" type="button">SUBMIT TIME</button>
+    <span id="moreSubmitStatus" aria-live="polite"></span>
+  </section>
+  <section id="moreLeaderboard">
+    <h2>I WANT MORE — FASTEST TIMES</h2>
+    <ol id="moreLeaderboardList"><li>LOADING...</li></ol>
   </section>
   <script>
     startMinesweeper(8, 8, 10);
