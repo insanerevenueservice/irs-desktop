@@ -196,6 +196,34 @@ if (!window.matchMedia("(max-width: 650px)").matches) {
   restoreDesktopPositions();
 }
 
+function positionJohnBesideDownloadWidget() {
+  const john = $("openJohn");
+  const widget = $("digitalDownloadWidget");
+  if (!john || !widget || window.matchMedia("(max-width: 650px)").matches) return;
+
+  const desktopRect = desktop.getBoundingClientRect();
+  const widgetRect = widget.getBoundingClientRect();
+  const johnWidth = john.offsetWidth;
+  const johnHeight = john.offsetHeight;
+  const gap = 14;
+
+  let left = widgetRect.right - desktopRect.left + gap;
+  let top = widgetRect.top - desktopRect.top;
+
+  if (left + johnWidth > desktopRect.width - 8) {
+    left = Math.max(8, widgetRect.left - desktopRect.left);
+    top = widgetRect.bottom - desktopRect.top + gap;
+  }
+
+  if (top + johnHeight > desktopRect.height - $("taskbar").offsetHeight - 8) {
+    top = Math.max(8, desktopRect.height - $("taskbar").offsetHeight - johnHeight - 8);
+  }
+
+  john.style.left = `${left}px`;
+  john.style.top = `${top}px`;
+  john.style.zIndex = "7";
+}
+
 function arrangeInitialIconLayout(mobile) {
   const desktopRect = desktop.getBoundingClientRect();
   const icons = [...document.querySelectorAll(".desktop-item")].filter(icon =>
@@ -308,6 +336,7 @@ if (isMobileDesktop) {
   window.addEventListener("load", () => {
     requestAnimationFrame(() => {
       arrangeInitialIconLayout(false);
+      positionJohnBesideDownloadWidget();
       saveDesktopPositions();
       desktop.classList.add("icons-positioned");
     });
