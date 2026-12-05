@@ -107,14 +107,34 @@ function restoreDesktopPositions() {
     localStorage.getItem(DESKTOP_POSITIONS_KEY) || "{}"
   );
   const bounds = desktop.getBoundingClientRect();
+  const restored = [];
 
   document.querySelectorAll(".desktop-item").forEach(icon => {
     const key = [...icon.classList].find(c => c !== "desktop-item");
     const pos = saved[key];
     if (!pos) return;
 
-    icon.style.left = `${pos.x * bounds.width}px`;
-    icon.style.top = `${pos.y * bounds.height}px`;
+    const candidate = {
+      x: pos.x * bounds.width,
+      y: pos.y * bounds.height,
+      w: icon.offsetWidth,
+      h: icon.offsetHeight
+    };
+    const gap = 8;
+    const overlapsRestored = restored.some(other =>
+      candidate.x < other.x + other.w + gap &&
+      candidate.x + candidate.w + gap > other.x &&
+      candidate.y < other.y + other.h + gap &&
+      candidate.y + candidate.h + gap > other.y
+    );
+
+    // If an old saved layout contains a collision, leave this icon at its
+    // separate CSS default instead of showing it on top of another icon.
+    if (overlapsRestored) return;
+
+    icon.style.left = `${candidate.x}px`;
+    icon.style.top = `${candidate.y}px`;
+    restored.push(candidate);
   });
 }
 
