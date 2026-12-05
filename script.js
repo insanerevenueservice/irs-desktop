@@ -259,24 +259,24 @@ function arrangeInitialIconLayout(mobile) {
   });
 }
 
-window.addEventListener("load", () => {
+const isMobileDesktop = window.matchMedia("(max-width: 650px)").matches;
+
+if (isMobileDesktop) {
+  // Position phone icons against the already-rendered widget before the
+  // browser's first paint. Recalculate every visit; never reuse stale layouts.
   requestAnimationFrame(() => {
-    const mobile = window.matchMedia("(max-width: 650px)").matches;
-    const mobileFirstLayoutKey = "irs-mobile-initial-layout-done-v2";
-
-    if (mobile) {
-      if (localStorage.getItem(mobileFirstLayoutKey) !== "done") {
-        arrangeInitialIconLayout(true);
-        localStorage.setItem(mobileFirstLayoutKey, "done");
-      }
-    } else {
-      arrangeInitialIconLayout(false);
-      saveDesktopPositions();
-    }
-
+    arrangeInitialIconLayout(true);
     desktop.classList.add("icons-positioned");
   });
-}, { once: true });
+} else {
+  window.addEventListener("load", () => {
+    requestAnimationFrame(() => {
+      arrangeInitialIconLayout(false);
+      saveDesktopPositions();
+      desktop.classList.add("icons-positioned");
+    });
+  }, { once: true });
+}
 
 document.querySelectorAll(".desktop-item").forEach(icon => {
   let dragging = false;
