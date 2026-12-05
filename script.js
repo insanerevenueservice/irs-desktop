@@ -233,6 +233,8 @@ window.addEventListener("load", () => {
       arrangeInitialIconLayout(false);
       saveDesktopPositions();
     }
+
+    desktop.classList.add("icons-positioned");
   });
 }, { once: true });
 
