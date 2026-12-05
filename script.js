@@ -202,25 +202,69 @@ function positionJohnBesideDownloadWidget() {
   if (!john || !widget || window.matchMedia("(max-width: 650px)").matches) return;
 
   const desktopRect = desktop.getBoundingClientRect();
-  const widgetRect = widget.getBoundingClientRect();
-  const johnWidth = john.offsetWidth;
-  const johnHeight = john.offsetHeight;
+  const taskbarHeight = $("taskbar").offsetHeight;
+  const width = john.offsetWidth;
+  const height = john.offsetHeight;
   const gap = 14;
+  const maxX = desktopRect.width - width - 8;
+  const maxY = desktopRect.height - taskbarHeight - height - 8;
 
-  let left = widgetRect.right - desktopRect.left + gap;
-  let top = widgetRect.top - desktopRect.top;
+  // Keep John clear of every widget and every other desktop icon.
+  const obstacles = [
+    ...document.querySelectorAll(".guestlist-widget, .desktop-heading, .desktop-item")
+  ].filter(el =>
+    el !== john &&
+    !el.hidden &&
+    getComputedStyle(el).display !== "none"
+  ).map(el => {
+    const rect = el.getBoundingClientRect();
+    return {
+      x: rect.left - desktopRect.left - gap,
+      y: rect.top - desktopRect.top - gap,
+      w: rect.width + gap * 2,
+      h: rect.height + gap * 2
+    };
+  });
 
-  if (left + johnWidth > desktopRect.width - 8) {
-    left = Math.max(8, widgetRect.left - desktopRect.left);
-    top = widgetRect.bottom - desktopRect.top + gap;
+  function isClear(x, y) {
+    if (x < 8 || y < 8 || x > maxX || y > maxY) return false;
+    return !obstacles.some(obstacle =>
+      x < obstacle.x + obstacle.w &&
+      x + width > obstacle.x &&
+      y < obstacle.y + obstacle.h &&
+      y + height > obstacle.y
+    );
   }
 
-  if (top + johnHeight > desktopRect.height - $("taskbar").offsetHeight - 8) {
-    top = Math.max(8, desktopRect.height - $("taskbar").offsetHeight - johnHeight - 8);
+  const widgetRect = widget.getBoundingClientRect();
+  const preferred = [
+    { x: widgetRect.right - desktopRect.left + gap, y: widgetRect.top - desktopRect.top },
+    { x: widgetRect.left - desktopRect.left, y: widgetRect.bottom - desktopRect.top + gap }
+  ];
+
+  let position = preferred.find(point => isClear(point.x, point.y));
+
+  // If neither adjacent position fits, find the nearest free desktop position.
+  if (!position) {
+    let bestDistance = Infinity;
+    for (let y = 8; y <= maxY; y += 8) {
+      for (let x = 8; x <= maxX; x += 8) {
+        if (!isClear(x, y)) continue;
+        const distance = Math.min(...preferred.map(point =>
+          Math.hypot(x - point.x, y - point.y)
+        ));
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          position = { x, y };
+        }
+      }
+    }
   }
 
-  john.style.left = `${left}px`;
-  john.style.top = `${top}px`;
+  if (!position) return;
+
+  john.style.left = `${position.x}px`;
+  john.style.top = `${position.y}px`;
   john.style.zIndex = "7";
 }
 
