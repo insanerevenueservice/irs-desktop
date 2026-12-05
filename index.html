@@ -70,6 +70,12 @@
   <img src="assets/irstv.png" alt="">
   <span class="item-label">IRS TV</span>
   </button>
+  <button class="desktop-item snake-shortcut" id="openSnakeDesktop" type="button">
+    <img src="assets/Snake.png" alt=""><span class="item-label">Snake 97</span>
+  </button>
+  <button class="desktop-item minesweeper-shortcut" id="openMinesweeperDesktop" type="button">
+    <img src="assets/minesweeper.png" alt=""><span class="item-label">Minesweeper</span>
+  </button>
   <button class="desktop-item cassette-shortcut" id="screenCassette" type="button" hidden>
     <img src="assets/cassette.png" alt="">
     <span class="item-label">Recovered Tape 1</span>
@@ -191,6 +197,11 @@
     </div>
   </section>
 
+  <section class="window minesweeper-window" id="minesweeperWindow" hidden>
+    <header class="window-title"><span>MINESWEEPER</span><button class="close" data-close="minesweeperWindow">×</button></header>
+    <iframe id="minesweeperFrame" title="Minesweeper game" data-src="minesweeper.html"></iframe>
+  </section>
+
   <section class="john-overlay" id="johnOverlay" hidden aria-label="John de Mol messages"></section>
 
   <section class="virus-overlay" id="virusOverlay" hidden>
@@ -200,7 +211,7 @@
     <button id="virusReload">RELOAD PAGE TO RESTORE SYSTEM</button>
   </section>
 
-  <nav class="start-menu" id="startMenu" hidden aria-label="Start menu">
+  <nav class="start-menu" id="startMenu" aria-label="Start menu">
     <div class="menu-banner"><span>INSANE REVENUE SERVICE</span></div>
     <div class="menu-content">
       <div class="menu-heading">IRS DOCUMENT ARCHIVE</div>
@@ -212,6 +223,7 @@
       <div class="menu-heading">INTERNET & ENTERTAINMENT</div>
       <a href="https://www.youtube.com/watch?v=K1y5akduh74" target="_blank" rel="noopener"><span class="menu-symbol">▶</span>YouTube</a>
       <button id="openSnake"><img src="assets/Snake.png" alt="">Snake 97</button>
+      <button id="openMinesweeper"><img src="assets/minesweeper.png" alt="">Minesweeper</button>
       <div class="menu-heading">PUBLICATIONS</div>
       <!-- add the PDF to assets/zines/, set enabled to true in script.js -->
       <a id="zineMenuLink" class="zine-link" href="#" download hidden><img src="assets/Document.png" alt=""><span id="zineMenuLabel">Zine download</span></a>
