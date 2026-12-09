@@ -649,8 +649,8 @@ loadSnakeScores(true);
 
 function resizeSnakeBoard() {
   if (snakeMode === "more") {
-    canvas.width = 1000;
-    canvas.height = 600;
+    canvas.width = 800;
+    canvas.height = 500;
   } else {
     canvas.width = 400;
     canvas.height = 300;
