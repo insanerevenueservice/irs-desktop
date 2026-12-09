@@ -649,8 +649,24 @@ loadSnakeScores(true);
 
 function resizeSnakeBoard() {
   if (snakeMode === "more") {
-    canvas.width = 800;
-    canvas.height = 500;
+    const shell = canvas.closest(".snake-shell");
+    const shellStyle = getComputedStyle(shell);
+    const paddingX = parseFloat(shellStyle.paddingLeft) + parseFloat(shellStyle.paddingRight);
+    const paddingY = parseFloat(shellStyle.paddingTop) + parseFloat(shellStyle.paddingBottom);
+    const visibleItems = Array.from(shell.children).filter(el =>
+      el !== canvas && !el.hidden && getComputedStyle(el).display !== "none"
+    );
+    const otherHeight = visibleItems.reduce((total, el) => {
+      const style = getComputedStyle(el);
+      return total + el.offsetHeight + parseFloat(style.marginTop) + parseFloat(style.marginBottom);
+    }, 0);
+    const gap = parseFloat(shellStyle.rowGap) || 0;
+    const gaps = visibleItems.length * gap;
+    const availableWidth = shell.clientWidth - paddingX;
+    const availableHeight = shell.clientHeight - paddingY - otherHeight - gaps;
+
+    canvas.width = Math.max(cell * 10, Math.floor(availableWidth / cell) * cell);
+    canvas.height = Math.max(cell * 8, Math.floor(availableHeight / cell) * cell);
   } else {
     canvas.width = 400;
     canvas.height = 300;
