@@ -1096,39 +1096,37 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
 /* Snake I WANT MORE mode */
 .snake-window.is-expanded {
   position: fixed !important;
-  inset: 0 !important;
-  left: 0 !important;
-  top: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
+  inset: auto !important;
+  left: 50% !important;
+  top: 50% !important;
+  width: min(920px, calc(100vw - 20px)) !important;
+  height: auto !important;
   max-width: none !important;
-  max-height: none !important;
-  transform: none !important;
-  border-radius: 0 !important;
+  max-height: calc(100dvh - 20px) !important;
+  transform: translate(-50%, -50%) !important;
   z-index: 9999 !important;
   overflow-y: auto;
 }
 
 .snake-window.is-expanded .snake-shell {
   width: 100%;
-  min-height: calc(100dvh - 35px);
+  min-height: 0;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: stretch;
+  align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 8px 0;
+  padding: 10px;
 }
 
 .snake-window.is-expanded #snakeCanvas {
   display: block;
-  width: 100%;
-  max-width: none;
+  width: 800px;
+  max-width: 100%;
   height: auto;
   box-sizing: border-box;
-  margin: 0;
+  margin: 0 auto;
   flex: 0 0 auto;
 }
 
