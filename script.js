@@ -2022,18 +2022,3 @@ async function shopHandlePaymentReturn() {
 }
 
 shopHandlePaymentReturn();
-/* Wider Snake game boards */
-.snake-window {
-  width: min(900px, calc(100vw - 20px));
-}
-
-#snakeCanvas {
-  width: 100%;
-  max-width: none;
-}
-
-.snake-window.is-expanded #snakeCanvas {
-  width: 100%;
-  max-width: none;
-  height: auto;
-}
