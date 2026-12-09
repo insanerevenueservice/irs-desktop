@@ -1219,6 +1219,7 @@ document
     irsTvVideoHost.appendChild(irsTvVideo);
   });
 /* COLLECTABLE TAPE 4: TV + JONKO TRAIN + TAKE IT must overlap */
+const TAPE4_UNLOCKED_KEY = "irs-collectable-tape-4-unlocked";
 const TAPE4_COLLECTED_KEY = "irs-collectable-tape-4-collected";
 const tape4 = $("collectableTape4");
 
@@ -1234,6 +1235,7 @@ function maybeRevealTape4() {
     TRACKS[current].artist === "Flowered Up";
 
   if (conditionsMet && localStorage.getItem(TAPE4_COLLECTED_KEY) !== "yes") {
+    localStorage.setItem(TAPE4_UNLOCKED_KEY, "yes");
     tape4.hidden = false;
   }
 }
@@ -1267,7 +1269,10 @@ if (localStorage.getItem(TAPE4_COLLECTED_KEY) === "yes") {
 
 /* SECRET SCREENSAVER + RECYCLE BIN */
 
+const SAVER_CASSETTE_UNLOCKED_KEY = "irs-screensaver-cassette-unlocked";
 const SAVER_CASSETTE_KEY = "irs-screensaver-cassette-collected";
+const TAPE3_UNLOCKED_KEY = "irs-collectable-tape-3-unlocked";
+const TAPE3_COLLECTED_KEY = "irs-collectable-tape-3-collected";
 const RECYCLE_UNLOCK_KEY = "irs-recycle-unlocked";
 const RECYCLE_COLLECTED_KEY = "irs-recycle-collected";
 
@@ -1334,6 +1339,7 @@ function stopScreensaver() {
 
   if (saverCornerHit &&
       localStorage.getItem(SAVER_CASSETTE_KEY) !== "yes") {
+    localStorage.setItem(SAVER_CASSETTE_UNLOCKED_KEY, "yes");
     $("screenCassette").hidden = false;
   }
   resetSaverTimer();
@@ -1415,7 +1421,7 @@ $("screenCassette").addEventListener("click", () => {
 
 $("yeahDawgTape").addEventListener("click", () => {
   $("yeahDawgTape").hidden = true;
-  localStorage.setItem("irs-collectable-tape-3-collected", "yes");
+  localStorage.setItem(TAPE3_COLLECTED_KEY, "yes");
   const trackIndex = addRecoveredTrack({
     title: "FISH ON",
     artist: "Insane Revenue Service - RECOVERED FILE",
@@ -1428,6 +1434,20 @@ $("yeahDawgTape").addEventListener("click", () => {
 
 if (localStorage.getItem(SAVER_CASSETTE_KEY) === "yes") {
   $("screenCassette").hidden = true;
+} else if (localStorage.getItem(SAVER_CASSETTE_UNLOCKED_KEY) === "yes") {
+  $("screenCassette").hidden = false;
+}
+
+if (localStorage.getItem(TAPE3_COLLECTED_KEY) === "yes") {
+  $("yeahDawgTape").hidden = true;
+} else if (localStorage.getItem(TAPE3_UNLOCKED_KEY) === "yes") {
+  $("yeahDawgTape").hidden = false;
+}
+
+if (localStorage.getItem(TAPE4_COLLECTED_KEY) === "yes") {
+  tape4.hidden = true;
+} else if (localStorage.getItem(TAPE4_UNLOCKED_KEY) === "yes") {
+  tape4.hidden = false;
 }
 resetSaverTimer();
 
@@ -1534,8 +1554,6 @@ function openRecycleFile(file) {
   });
   viewer.append(close);
 }
-
-const TAPE3_COLLECTED_KEY = "irs-collectable-tape-3-collected";
 
 // Rebuild recovered tracks whenever the site opens.
 if (localStorage.getItem(SAVER_CASSETTE_KEY) === "yes") {
@@ -1744,7 +1762,10 @@ yeahDawg.addEventListener("click", async () => {
   yeahDawg.hidden = true;
 
   const tape = $("yeahDawgTape");
-  tape.hidden = false;
+  if (localStorage.getItem(TAPE3_COLLECTED_KEY) !== "yes") {
+    localStorage.setItem(TAPE3_UNLOCKED_KEY, "yes");
+    tape.hidden = false;
+  }
   yeahDawgTimer = setTimeout(showYeahDawg, YEAH_DAWG_INTERVAL);
 });
 
