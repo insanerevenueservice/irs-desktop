@@ -52,8 +52,13 @@ $("quickPlayer").addEventListener("click", () => showWindow("playerWindow"));
 $("quickMail").addEventListener("click", () => {
   location.href = "mailto:Bookings@momo-records.com?subject=Booking%20enquiry";
 });
-$("openSnake").addEventListener("click", () => showWindow("snakeWindow"));
-$("openSnakeDesktop").addEventListener("click", () => showWindow("snakeWindow"));
+function openSnakeWindow() {
+  showWindow("snakeWindow");
+  startSnake(true);
+}
+
+$("openSnake").addEventListener("click", openSnakeWindow);
+$("openSnakeDesktop").addEventListener("click", openSnakeWindow);
 function openMinesweeper() {
   const frame = $("minesweeperFrame");
   if (!frame.getAttribute("src")) frame.src = frame.dataset.src;
@@ -834,11 +839,12 @@ document.addEventListener("keydown", e => {
     ArrowUp: "up",
     ArrowDown: "down",
     ArrowLeft: "left",
-    ArrowRight: "right",
+    ArrowRight: "right"
   };
 
   if (dirs[e.key] && !$("snakeWindow").hidden) {
     e.preventDefault();
+    if (!running) startSnake(true);
     setSnakeDirection(dirs[e.key]);
   }
 
@@ -848,7 +854,6 @@ document.addEventListener("keydown", e => {
   }
 });
 
-$("snakeStart").addEventListener("click", startSnake);
 
 $("snakePause").addEventListener("click", () => {
   if (!running) return;
@@ -866,7 +871,7 @@ $("snakeMore").addEventListener("click", () => {
   $("snakeLeaderboardWrap").hidden = true;
   $("snakeMoreLeaderboard").hidden = false;
   resizeSnakeBoard();
-  startSnake();
+  startSnake(true);
 });
 
 $("snakeNormal").addEventListener("click", () => {
@@ -878,7 +883,7 @@ $("snakeNormal").addEventListener("click", () => {
   $("snakeLeaderboardWrap").hidden = false;
   $("snakeMoreLeaderboard").hidden = true;
   resizeSnakeBoard();
-  startSnake();
+  startSnake(true);
 });
 
 const joystick = $("snakeJoystick");
