@@ -178,40 +178,66 @@
     </div>
   </section>
 
-  <section class="window snake-window" id="snakeWindow" hidden>
-    <header class="window-title"><span>SNAKE 97 — RECREATIONAL SOFTWARE</span><button class="close" data-close="snakeWindow">×</button></header>
-    <div class="snake-shell">
-      <div class="snake-score">SCORE: <span id="snakeScore">0</span> <span id="snakeStatus">READY</span></div>
-      <canvas id="snakeCanvas" width="400" height="300" aria-label="Snake game"></canvas>
-      <div class="snake-controls"><button id="snakeStart">START / RESTART</button><button id="snakePause">PAUSE</button></div>
-      <div class="snake-help">JOYSTICK / ARROW KEYS / WASD TO MOVE · SPACE TO PAUSE</div>
-       <div id="snakeSubmit" hidden>
-  <p>GAME OVER — ENTER YOUR NAME FOR THE LEADERBOARD</p>
-  <input id="snakePlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
-  <button id="snakeSubmitScore" type="button">SUBMIT SCORE</button>
-  <span id="snakeSubmitStatus"></span>
-</div>
+<section class="window snake-window" id="snakeWindow" hidden>
+  <header class="window-title">
+    <span>SNAKE 97 — RECREATIONAL SOFTWARE</span>
+    <button class="close" data-close="snakeWindow">×</button>
+  </header>
 
-<div class="snake-leaderboard-wrap" id="snakeLeaderboardWrap">
-  <button
-    class="snake-leaderboard-toggle"
-    id="snakeLeaderboardToggle"
-    type="button"
-    aria-expanded="false"
-    aria-controls="snakeLeaderboardPanel"
-  >WORLD HIGH SCORES ▾</button>
-  <div class="snake-leaderboard-panel" id="snakeLeaderboardPanel">
-    <div id="snakeLeaderboard">
-      <strong>WORLD HIGH SCORES</strong>
-      <ol id="snakeLeaderboardList">
-        <li>LOADING...</li>
-      </ol>
+  <div class="snake-shell">
+    <div class="snake-score">
+      SCORE: <span id="snakeScore">0</span>
+      <span id="snakeStatus">READY</span>
+    </div>
+
+    <div class="snake-mode-controls">
+      <button id="snakeStart">START / RESTART</button>
+      <button id="snakePause">PAUSE</button>
+      <button id="snakeMore">I WANT MORE</button>
+      <button id="snakeNormal" hidden>BACK TO NORMAL SNAKE</button>
+    </div>
+
+    <canvas id="snakeCanvas" width="400" height="300" aria-label="Snake game"></canvas>
+
+    <div class="snake-help">JOYSTICK / ARROW KEYS TO MOVE · SPACE TO PAUSE</div>
+
+    <div id="snakeSubmit" hidden>
+      <p>GAME OVER — ENTER YOUR NAME FOR THE LEADERBOARD</p>
+      <input id="snakePlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
+      <button id="snakeSubmitScore" type="button">SUBMIT SCORE</button>
+      <span id="snakeSubmitStatus"></span>
+    </div>
+
+    <div class="snake-leaderboard-wrap" id="snakeLeaderboardWrap">
+      <button class="snake-leaderboard-toggle" id="snakeLeaderboardToggle"
+        type="button" aria-expanded="false" aria-controls="snakeLeaderboardPanel">
+        WORLD HIGH SCORES ▾
+      </button>
+      <div class="snake-leaderboard-panel" id="snakeLeaderboardPanel">
+        <div id="snakeLeaderboard">
+          <strong>WORLD HIGH SCORES</strong>
+          <ol id="snakeLeaderboardList"><li>LOADING...</li></ol>
+        </div>
+      </div>
+    </div>
+
+    <div id="snakeMoreSubmit" hidden>
+      <p>GAME OVER — ENTER YOUR NAME FOR THE I WANT MORE LEADERBOARD</p>
+      <input id="snakeMorePlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
+      <button id="snakeMoreSubmitScore" type="button">SUBMIT SCORE</button>
+      <span id="snakeMoreSubmitStatus"></span>
+    </div>
+
+    <div id="snakeMoreLeaderboard">
+      <strong>I WANT MORE — WORLD HIGH SCORES</strong>
+      <ol id="snakeMoreLeaderboardList"><li>LOADING...</li></ol>
+    </div>
+
+    <div class="snake-joystick" id="snakeJoystick" aria-label="Snake movement joystick">
+      <div class="snake-joystick-knob" id="snakeJoystickKnob"></div>
     </div>
   </div>
-</div>
-      <div class="snake-joystick" id="snakeJoystick" aria-label="Snake movement joystick">   <div class="snake-joystick-knob" id="snakeJoystickKnob"></div> </div>
-    </div>
-  </section>
+</section>
 
   <section class="window minesweeper-window" id="minesweeperWindow" hidden>
     <header class="window-title"><span>MINESWEEPER</span><button class="close" data-close="minesweeperWindow">×</button></header>
