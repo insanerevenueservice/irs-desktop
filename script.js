@@ -722,7 +722,7 @@ function stopSnake() {
   drawSnake();
 }
 
-function startSnake() {
+function startSnake(startPaused = false) {
   clearInterval(snakeTimer);
 
   snake = [
@@ -731,8 +731,8 @@ function startSnake() {
     { x: 6, y: 7 }
   ];
 
-  direction = { x: 1, y: 0 };
-  nextDirection = { x: 1, y: 0 };
+  direction = { x: 0, y: 0 };
+  nextDirection = { x: 0, y: 0 };
   score = 0;
   foods = [];
 
@@ -740,14 +740,14 @@ function startSnake() {
   for (let i = 0; i < foodCount; i++) foods.push(randomFood());
 
   running = true;
-  paused = false;
+  paused = startPaused;
 
   $("snakeSubmit").hidden = true;
   $("snakeMoreSubmit").hidden = true;
   $("snakeSubmitStatus").textContent = "";
   $("snakeMoreSubmitStatus").textContent = "";
   $("snakeScore").textContent = score;
-  $("snakeStatus").textContent = "PLAYING";
+  $("snakeStatus").textContent = paused ? "PAUSED" : "PLAYING";
 
   snakeTimer = setInterval(tickSnake, 115);
   drawSnake();
@@ -806,10 +806,26 @@ function setSnakeDirection(name) {
     left: { x: -1, y: 0 },
     right: { x: 1, y: 0 }
   };
-  const d = dirs[name];
 
-  if (d && running && (d.x !== -direction.x || d.y !== -direction.y)) {
+  const d = dirs[name];
+  if (!d || !running) return;
+
+  if (direction.x === 0 && direction.y === 0) {
+    direction = d;
     nextDirection = d;
+    paused = false;
+    $("snakeStatus").textContent = "PLAYING";
+    drawSnake();
+    return;
+  }
+
+  if (d.x !== -direction.x || d.y !== -direction.y) {
+    nextDirection = d;
+    if (paused) {
+      paused = false;
+      $("snakeStatus").textContent = "PLAYING";
+      drawSnake();
+    }
   }
 }
 
