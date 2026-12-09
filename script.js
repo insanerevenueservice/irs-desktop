@@ -87,6 +87,17 @@ document.querySelectorAll("[data-close]").forEach(button => {
       if (target.id === "backroomsWindow") {
         $("backroomsFrame").removeAttribute("src");
       }
+      if (target.id === "snakeWindow") {
+        stopSnake();
+        target.classList.remove("is-expanded");
+        snakeMode = "normal";
+        $("snakeMore").hidden = false;
+        $("snakeNormal").hidden = true;
+        $("snakeLeaderboardWrap").hidden = false;
+        $("snakeMoreLeaderboard").hidden = true;
+        resizeSnakeBoard();
+        drawSnake();
+      }
       target.hidden = true;
       resetSaverTimer();
     }
@@ -662,8 +673,9 @@ function resizeSnakeBoard() {
     }, 0);
     const gap = parseFloat(shellStyle.rowGap) || 0;
     const gaps = visibleItems.length * gap;
+    const submitReserve = $("snakeMoreSubmit").hidden ? 64 : 0;
     const availableWidth = shell.clientWidth - paddingX;
-    const availableHeight = shell.clientHeight - paddingY - otherHeight - gaps;
+    const availableHeight = shell.clientHeight - paddingY - otherHeight - gaps - submitReserve;
 
     canvas.width = Math.max(cell * 10, Math.floor(availableWidth / cell) * cell);
     canvas.height = Math.max(cell * 8, Math.floor(availableHeight / cell) * cell);
@@ -886,8 +898,12 @@ $("snakeMore").addEventListener("click", () => {
   $("snakeNormal").hidden = false;
   $("snakeLeaderboardWrap").hidden = true;
   $("snakeMoreLeaderboard").hidden = false;
-  resizeSnakeBoard();
-  startSnake(true);
+
+  // Measure after the fullscreen layout has been applied, like I WANT MORE Minesweeper.
+  requestAnimationFrame(() => {
+    resizeSnakeBoard();
+    startSnake(true);
+  });
 });
 
 $("snakeNormal").addEventListener("click", () => {
