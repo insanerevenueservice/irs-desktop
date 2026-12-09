@@ -504,19 +504,21 @@ renderPlaylist();
 audio.volume = 0.7;
 
 // Snake game.
+// Snake game.
 const canvas = $("snakeCanvas");
 const ctx = canvas.getContext("2d");
-const cell = 20, cols = canvas.width/cell, rows = canvas.height/cell;
-let snake, food, direction, nextDirection, score, snakeTimer;
+const cell = 20;
+let cols = canvas.width / cell;
+let rows = canvas.height / cell;
+let snake, foods, direction, nextDirection, score, snakeTimer;
 let running = false, paused = false;
-// Shared Snake 97 leaderboard
+let snakeMode = "normal";
+
 const SUPABASE_URL = "https://wyygbaxkwqjuloywnxns.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8iKzf4qBwlOCemlWt3H7uA_ucIFxN0Y";
-
-/* PRIVACY-FRIENDLY CLICK ANALYTICS
-   Stores element name, click time, and country code only.
-   Visitor IP is used transiently for country lookup and is never stored. */
 const CLICK_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-click`;
+const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
+const MORE_LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_more_leaderboard`;
 
 document.addEventListener("click", event => {
   const target = event.target instanceof Element ? event.target : null;
@@ -542,22 +544,20 @@ document.addEventListener("click", event => {
   }).catch(() => {});
 }, true);
 
-const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
-
-async function loadSnakeLeaderboard() {
-  const list = $("snakeLeaderboardList");
+async function loadSnakeScores(more = false) {
+  const list = $(more ? "snakeMoreLeaderboardList" : "snakeLeaderboardList");
+  const url = more ? MORE_LEADERBOARD_URL : LEADERBOARD_URL;
   list.textContent = "LOADING...";
 
   try {
     const response = await fetch(
-      `${LEADERBOARD_URL}?select=player_name,score&order=score.desc,created_at.asc&limit=10`,
+      `${url}?select=player_name,score&order=score.desc,created_at.asc&limit=10`,
       { headers: { apikey: SUPABASE_KEY } }
     );
-
     if (!response.ok) throw new Error("Could not load scores");
 
     const scores = await response.json();
-    list.innerHTML = "";
+    list.replaceChildren();
 
     if (!scores.length) {
       list.textContent = "NO SCORES YET — BE THE FIRST!";
@@ -566,7 +566,7 @@ async function loadSnakeLeaderboard() {
 
     scores.forEach((entry, index) => {
       const item = document.createElement("li");
-      item.textContent = `${entry.player_name} — ${entry.score}`;
+      item.textContent = `${index + 1}. ${entry.player_name} — ${entry.score}`;
       list.append(item);
     });
   } catch (error) {
@@ -575,9 +575,11 @@ async function loadSnakeLeaderboard() {
   }
 }
 
-async function submitSnakeScore() {
-  const nameInput = $("snakePlayerName");
-  const status = $("snakeSubmitStatus");
+async function submitSnakeScore(more = false) {
+  const nameInput = $(more ? "snakeMorePlayerName" : "snakePlayerName");
+  const status = $(more ? "snakeMoreSubmitStatus" : "snakeSubmitStatus");
+  const button = $(more ? "snakeMoreSubmitScore" : "snakeSubmitScore");
+  const panel = $(more ? "snakeMoreSubmit" : "snakeSubmit");
   const name = nameInput.value.trim();
 
   if (!name || name.length > 16) {
@@ -585,30 +587,29 @@ async function submitSnakeScore() {
     return;
   }
 
-  const button = $("snakeSubmitScore");
   button.disabled = true;
   status.textContent = "SUBMITTING...";
 
   try {
-    const response = await fetch(LEADERBOARD_URL, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({
-        player_name: name,
-        score: score
-      })
-    });
+    const response = await fetch(
+      more ? MORE_LEADERBOARD_URL : LEADERBOARD_URL,
+      {
+        method: "POST",
+        headers: {
+          apikey: SUPABASE_KEY,
+          Authorization: `Bearer ${SUPABASE_KEY}`,
+          "Content-Type": "application/json",
+          Prefer: "return=minimal"
+        },
+        body: JSON.stringify({ player_name: name, score })
+      }
+    );
 
     if (!response.ok) throw new Error(await response.text());
 
     status.textContent = "SCORE SAVED!";
-    $("snakeSubmit").hidden = true;
-    await loadSnakeLeaderboard();
+    panel.hidden = true;
+    await loadSnakeScores(more);
   } catch (error) {
     status.textContent = "SUBMISSION FAILED — TRY AGAIN";
     console.error(error);
@@ -617,7 +618,15 @@ async function submitSnakeScore() {
   }
 }
 
-$("snakeSubmitScore").addEventListener("click", submitSnakeScore);
+$("snakeSubmitScore").addEventListener("click", () => submitSnakeScore(false));
+$("snakeMoreSubmitScore").addEventListener("click", () => submitSnakeScore(true));
+
+$("snakePlayerName").addEventListener("keydown", e => {
+  if (e.key === "Enter") submitSnakeScore(false);
+});
+$("snakeMorePlayerName").addEventListener("keydown", e => {
+  if (e.key === "Enter") submitSnakeScore(true);
+});
 
 const snakeLeaderboardWrap = $("snakeLeaderboardWrap");
 const snakeLeaderboardToggle = $("snakeLeaderboardToggle");
@@ -629,92 +638,187 @@ snakeLeaderboardToggle.addEventListener("click", () => {
     ? "WORLD HIGH SCORES ▴"
     : "WORLD HIGH SCORES ▾";
 });
-$("snakePlayerName").addEventListener("keydown", event => {
-  if (event.key === "Enter") submitSnakeScore();
-});
 
-loadSnakeLeaderboard();
+loadSnakeScores(false);
+loadSnakeScores(true);
+
+function resizeSnakeBoard() {
+  if (snakeMode === "more") {
+    canvas.width = 1000;
+    canvas.height = 600;
+  } else {
+    canvas.width = 400;
+    canvas.height = 300;
+  }
+  cols = canvas.width / cell;
+  rows = canvas.height / cell;
+}
+
 function randomFood() {
   let p;
-  do { p = {x:Math.floor(Math.random()*cols), y:Math.floor(Math.random()*rows)}; }
-  while (snake.some(s => s.x===p.x && s.y===p.y));
+  do {
+    p = {
+      x: Math.floor(Math.random() * cols),
+      y: Math.floor(Math.random() * rows)
+    };
+  } while (
+    snake.some(s => s.x === p.x && s.y === p.y) ||
+    foods.some(f => f.x === p.x && f.y === p.y)
+  );
   return p;
 }
+
 function drawSnake() {
-  ctx.fillStyle = "#101a0d"; ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.strokeStyle = "#25351d"; ctx.lineWidth = .5;
-  for (let x=0; x<=canvas.width; x+=cell) {
-    ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+  ctx.fillStyle = "#101a0d";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.strokeStyle = "#25351d";
+  ctx.lineWidth = .5;
+
+  for (let x = 0; x <= canvas.width; x += cell) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
   }
-  for (let y=0; y<=canvas.height; y+=cell) {
-    ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+  for (let y = 0; y <= canvas.height; y += cell) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
   }
-  if (food) {
+
+  foods.forEach(food => {
     ctx.fillStyle = "#d8df48";
-    ctx.fillRect(food.x*cell+3,food.y*cell+3,cell-6,cell-6);
-  }
-  (snake || []).forEach((p,i) => {
-    ctx.fillStyle = i===0 ? "#d7e58a" : "#83a94a";
-    ctx.fillRect(p.x*cell+1,p.y*cell+1,cell-2,cell-2);
+    ctx.fillRect(food.x * cell + 3, food.y * cell + 3, cell - 6, cell - 6);
   });
+
+  (snake || []).forEach((p, i) => {
+    ctx.fillStyle = i === 0 ? "#d7e58a" : "#83a94a";
+    ctx.fillRect(p.x * cell + 1, p.y * cell + 1, cell - 2, cell - 2);
+  });
+
   if (!running) {
-    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.font="bold 17px MS Sans Serif";
-    ctx.fillText(score===undefined ? "SNAKE 97" : "GAME OVER",canvas.width/2,canvas.height/2);
-    ctx.font="12px MS Sans Serif";
-    ctx.fillText("PRESS START / RESTART",canvas.width/2,canvas.height/2+23);
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 17px MS Sans Serif";
+    ctx.fillText(score === undefined ? "SNAKE 97" : "GAME OVER",
+      canvas.width / 2, canvas.height / 2);
+    ctx.font = "12px MS Sans Serif";
+    ctx.fillText("PRESS START / RESTART",
+      canvas.width / 2, canvas.height / 2 + 23);
   } else if (paused) {
-    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.font="bold 20px MS Sans Serif";
-    ctx.fillText("PAUSED",canvas.width/2,canvas.height/2);
+    ctx.fillStyle = "#fff";
+    ctx.textAlign = "center";
+    ctx.font = "bold 20px MS Sans Serif";
+    ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
   }
 }
+
 function stopSnake() {
-  clearInterval(snakeTimer); running=false; paused=false; drawSnake();
-}
-function startSnake() {
   clearInterval(snakeTimer);
-  snake=[{x:8,y:7},{x:7,y:7},{x:6,y:7}];
-  direction={x:1,y:0}; nextDirection={x:1,y:0};
-  score=0; food=randomFood(); running=true; paused=false;
-  $("snakeSubmit").hidden = true;
-$("snakeSubmitStatus").textContent = "";
-  $("snakeScore").textContent=score; $("snakeStatus").textContent="PLAYING";
-  snakeTimer=setInterval(tickSnake,115); drawSnake();
-}
-function tickSnake() {
-  if (!running || paused) return;
-  direction=nextDirection;
-  const head={x:snake[0].x+direction.x,y:snake[0].y+direction.y};
-  if (head.x<0 || head.x>=cols || head.y<0 || head.y>=rows ||
-      snake.some(p=>p.x===head.x && p.y===head.y)) {
-    stopSnake();
-$("snakeStatus").textContent = "GAME OVER";
-if (score > 0) {
-  $("snakeSubmit").hidden = false;
-  $("snakePlayerName").value = "";
-  $("snakeSubmitStatus").textContent = "";
-}
-return;
-  }
-  snake.unshift(head);
-  if (head.x===food.x && head.y===food.y) {
-    score+=10;
-$("snakeScore").textContent=score;
-checkRecycleUnlock();
-food=randomFood();
-  } else snake.pop();
+  running = false;
+  paused = false;
   drawSnake();
 }
-function setSnakeDirection(name) {
-  const dirs={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}};
-  const d=dirs[name];
-  if (d && running && (d.x!==-direction.x || d.y!==-direction.y)) nextDirection=d;
+
+function startSnake() {
+  clearInterval(snakeTimer);
+
+  snake = [
+    { x: 8, y: 7 },
+    { x: 7, y: 7 },
+    { x: 6, y: 7 }
+  ];
+
+  direction = { x: 1, y: 0 };
+  nextDirection = { x: 1, y: 0 };
+  score = 0;
+  foods = [];
+
+  const foodCount = snakeMode === "more" ? 5 : 1;
+  for (let i = 0; i < foodCount; i++) foods.push(randomFood());
+
+  running = true;
+  paused = false;
+
+  $("snakeSubmit").hidden = true;
+  $("snakeMoreSubmit").hidden = true;
+  $("snakeSubmitStatus").textContent = "";
+  $("snakeMoreSubmitStatus").textContent = "";
+  $("snakeScore").textContent = score;
+  $("snakeStatus").textContent = "PLAYING";
+
+  snakeTimer = setInterval(tickSnake, 115);
+  drawSnake();
 }
+
+function tickSnake() {
+  if (!running || paused) return;
+
+  direction = nextDirection;
+  const head = {
+    x: snake[0].x + direction.x,
+    y: snake[0].y + direction.y
+  };
+
+  if (
+    head.x < 0 || head.x >= cols ||
+    head.y < 0 || head.y >= rows ||
+    snake.some(p => p.x === head.x && p.y === head.y)
+  ) {
+    stopSnake();
+    $("snakeStatus").textContent = "GAME OVER";
+
+    if (score > 0) {
+      const panel = $(snakeMode === "more" ? "snakeMoreSubmit" : "snakeSubmit");
+      const name = $(snakeMode === "more" ? "snakeMorePlayerName" : "snakePlayerName");
+      name.value = "";
+      panel.hidden = false;
+    }
+    return;
+  }
+
+  snake.unshift(head);
+
+  const eatenIndex = foods.findIndex(
+    food => food.x === head.x && food.y === head.y
+  );
+
+  if (eatenIndex !== -1) {
+    score += 10;
+    $("snakeScore").textContent = score;
+    checkRecycleUnlock();
+
+    foods.splice(eatenIndex, 1);
+    foods.push(randomFood());
+  } else {
+    snake.pop();
+  }
+
+  drawSnake();
+}
+
+function setSnakeDirection(name) {
+  const dirs = {
+    up: { x: 0, y: -1 },
+    down: { x: 0, y: 1 },
+    left: { x: -1, y: 0 },
+    right: { x: 1, y: 0 }
+  };
+  const d = dirs[name];
+
+  if (d && running && (d.x !== -direction.x || d.y !== -direction.y)) {
+    nextDirection = d;
+  }
+}
+
 document.addEventListener("keydown", e => {
   const dirs = {
     ArrowUp: "up",
     ArrowDown: "down",
     ArrowLeft: "left",
-    ArrowRight: "right"
+    ArrowRight: "right",
   };
 
   if (dirs[e.key] && !$("snakeWindow").hidden) {
@@ -727,13 +831,40 @@ document.addEventListener("keydown", e => {
     $("snakePause").click();
   }
 });
+
 $("snakeStart").addEventListener("click", startSnake);
+
 $("snakePause").addEventListener("click", () => {
   if (!running) return;
-  paused=!paused;
-  $("snakeStatus").textContent=paused ? "PAUSED" : "PLAYING";
+  paused = !paused;
+  $("snakeStatus").textContent = paused ? "PAUSED" : "PLAYING";
   drawSnake();
 });
+
+$("snakeMore").addEventListener("click", () => {
+  clearInterval(snakeTimer);
+  snakeMode = "more";
+  $("snakeWindow").classList.add("is-expanded");
+  $("snakeMore").hidden = true;
+  $("snakeNormal").hidden = false;
+  $("snakeLeaderboardWrap").hidden = true;
+  $("snakeMoreLeaderboard").hidden = false;
+  resizeSnakeBoard();
+  startSnake();
+});
+
+$("snakeNormal").addEventListener("click", () => {
+  clearInterval(snakeTimer);
+  snakeMode = "normal";
+  $("snakeWindow").classList.remove("is-expanded");
+  $("snakeMore").hidden = false;
+  $("snakeNormal").hidden = true;
+  $("snakeLeaderboardWrap").hidden = false;
+  $("snakeMoreLeaderboard").hidden = true;
+  resizeSnakeBoard();
+  startSnake();
+});
+
 const joystick = $("snakeJoystick");
 const joystickKnob = $("snakeJoystickKnob");
 let joystickPointer = null;
@@ -746,30 +877,13 @@ function resetSnakeJoystick() {
 
 function moveSnakeJoystick(event) {
   const rect = joystick.getBoundingClientRect();
-  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  const viewport = isIOS ? window.visualViewport : null;
-  const centerX = rect.left + rect.width / 2 + (viewport?.offsetLeft || 0);
-  const centerY = rect.top + rect.height / 2 + (viewport?.offsetTop || 0);
+  const dx = event.clientX - (rect.left + rect.width / 2);
+  const dy = event.clientY - (rect.top + rect.height / 2);
 
-  const scaleX = rect.width / joystick.offsetWidth;
-  const scaleY = rect.height / joystick.offsetHeight;
-  let dx = (event.clientX - centerX) / scaleX;
-  let dy = (event.clientY - centerY) / scaleY;
+  joystickKnob.style.setProperty("--joy-x", `${dx * .5}px`);
+  joystickKnob.style.setProperty("--joy-y", `${dy * .5}px`);
 
-  const maxDistance = joystick.offsetWidth / 2 - joystickKnob.offsetWidth / 2 - 5;
-  const distance = Math.hypot(dx, dy);
-
-  if (distance > maxDistance) {
-    const ratio = maxDistance / distance;
-    dx *= ratio;
-    dy *= ratio;
-  }
-
-  joystickKnob.style.setProperty("--joy-x", `${dx}px`);
-  joystickKnob.style.setProperty("--joy-y", `${dy}px`);
-
-  if (distance < 10) return;
+  if (Math.hypot(dx, dy) < 10) return;
 
   if (Math.abs(dx) > Math.abs(dy)) {
     setSnakeDirection(dx > 0 ? "right" : "left");
@@ -786,21 +900,16 @@ joystick.addEventListener("pointerdown", event => {
 });
 
 joystick.addEventListener("pointermove", event => {
-  if (event.pointerId === joystickPointer) {
-    moveSnakeJoystick(event);
-  }
+  if (event.pointerId === joystickPointer) moveSnakeJoystick(event);
 });
 
-joystick.addEventListener("pointerup", event => {
-  if (event.pointerId === joystickPointer) resetSnakeJoystick();
-});
-
+joystick.addEventListener("pointerup", resetSnakeJoystick);
 joystick.addEventListener("pointercancel", resetSnakeJoystick);
-snake=[{x:8,y:7},{x:7,y:7},{x:6,y:7}];
-score=undefined; food={x:14,y:7}; drawSnake();
 
-
-let johnCount = 0;
+snake = [{ x: 8, y: 7 }, { x: 7, y: 7 }, { x: 6, y: 7 }];
+score = undefined;
+foods = [{ x: 14, y: 7 }];
+drawSnake();let johnCount = 0;
 let johnTimers = [];
 
 function spawnJohnDialog() {
