@@ -596,7 +596,14 @@ async function submitSnakeScore(more = false) {
   const status = $(more ? "snakeMoreSubmitStatus" : "snakeSubmitStatus");
   const button = $(more ? "snakeMoreSubmitScore" : "snakeSubmitScore");
   const panel = $(more ? "snakeMoreSubmit" : "snakeSubmit");
+  const modeKey = more ? "more" : "normal";
+  const scoreToSubmit = pendingSnakeScores[modeKey];
   const name = nameInput.value.trim();
+
+  if (!scoreToSubmit) {
+    status.textContent = "NO SCORE TO SUBMIT";
+    return;
+  }
 
   if (!name || name.length > 16) {
     status.textContent = "ENTER A NAME (1–16 CHARACTERS)";
@@ -617,14 +624,17 @@ async function submitSnakeScore(more = false) {
           "Content-Type": "application/json",
           Prefer: "return=minimal"
         },
-        body: JSON.stringify({ player_name: name, score })
+        body: JSON.stringify({ player_name: name, score: scoreToSubmit })
       }
     );
 
     if (!response.ok) throw new Error(await response.text());
 
     status.textContent = "SCORE SAVED!";
-    panel.hidden = true;
+    if (pendingSnakeScores[modeKey] === scoreToSubmit) {
+      pendingSnakeScores[modeKey] = 0;
+      panel.hidden = true;
+    }
     await loadSnakeScores(more);
   } catch (error) {
     status.textContent = "SUBMISSION FAILED — TRY AGAIN";
@@ -657,6 +667,14 @@ snakeLeaderboardToggle.addEventListener("click", () => {
 
 loadSnakeScores(false);
 loadSnakeScores(true);
+
+// Keep the best unsubmitted score separately for each Snake mode.
+const pendingSnakeScores = { normal: 0, more: 0 };
+
+function updateSnakeSubmitPanels() {
+  $("snakeSubmit").hidden = snakeMode !== "normal" || pendingSnakeScores.normal === 0;
+  $("snakeMoreSubmit").hidden = snakeMode !== "more" || pendingSnakeScores.more === 0;
+}
 
 function resizeSnakeBoard() {
   if (snakeMode === "more") {
@@ -775,10 +793,7 @@ function startSnake(startPaused = false) {
   running = true;
   paused = startPaused;
 
-  $("snakeSubmit").hidden = true;
-  $("snakeMoreSubmit").hidden = true;
-  $("snakeSubmitStatus").textContent = "";
-  $("snakeMoreSubmitStatus").textContent = "";
+  updateSnakeSubmitPanels();
   $("snakeScore").textContent = score;
   $("snakeStatus").textContent = paused ? "PAUSED" : "PLAYING";
 
@@ -803,12 +818,13 @@ function tickSnake() {
     stopSnake();
     $("snakeStatus").textContent = "GAME OVER";
 
-    if (score > 0) {
-      const panel = $(snakeMode === "more" ? "snakeMoreSubmit" : "snakeSubmit");
-      const name = $(snakeMode === "more" ? "snakeMorePlayerName" : "snakePlayerName");
-      name.value = "";
-      panel.hidden = false;
+    const modeKey = snakeMode === "more" ? "more" : "normal";
+    if (score > pendingSnakeScores[modeKey]) {
+      pendingSnakeScores[modeKey] = score;
+      const status = $(snakeMode === "more" ? "snakeMoreSubmitStatus" : "snakeSubmitStatus");
+      status.textContent = "";
     }
+    updateSnakeSubmitPanels();
     return;
   }
 
@@ -898,6 +914,7 @@ $("snakeMore").addEventListener("click", () => {
   $("snakeNormal").hidden = false;
   $("snakeLeaderboardWrap").hidden = true;
   $("snakeMoreLeaderboard").hidden = false;
+  updateSnakeSubmitPanels();
 
   // Measure after the fullscreen layout has been applied, like I WANT MORE Minesweeper.
   requestAnimationFrame(() => {
@@ -914,6 +931,7 @@ $("snakeNormal").addEventListener("click", () => {
   $("snakeNormal").hidden = true;
   $("snakeLeaderboardWrap").hidden = false;
   $("snakeMoreLeaderboard").hidden = true;
+  updateSnakeSubmitPanels();
   resizeSnakeBoard();
   startSnake(true);
 });
