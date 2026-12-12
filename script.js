@@ -534,7 +534,7 @@ let snakeMode = "normal";
 const SUPABASE_URL = "https://wyygbaxkwqjuloywnxns.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8iKzf4qBwlOCemlWt3H7uA_ucIFxN0Y";
 const CLICK_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-click`;
-const VISIT_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-visit`;
+const VISIT_ANALYTICS_URL = "https://irs-visit-analytics.liam-593.workers.dev/";
 const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
 const MORE_LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_more_leaderboard`;
 
