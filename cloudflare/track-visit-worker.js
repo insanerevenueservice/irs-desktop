@@ -44,7 +44,7 @@ export default {
     });
 
     if (countryCode) {
-      upstreamHeaders.set("cf-ipcountry", countryCode);
+      upstreamHeaders.set("x-visitor-country", countryCode);
     }
 
     try {
