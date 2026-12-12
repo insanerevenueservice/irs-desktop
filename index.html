@@ -302,6 +302,32 @@
   <video id="irsTvVideo" muted autoplay playsinline preload="auto"></video>
 </div>
 
+<section class="window privacy-window" id="privacyWindow" hidden>
+  <header class="window-title">
+    <span>PRIVACY STATEMENT</span>
+    <button class="close" data-close="privacyWindow" aria-label="Close privacy statement">×</button>
+  </header>
+  <div class="privacy-body">
+    <h2>YOUR PRIVACY</h2>
+    <p>This website uses limited analytics to understand how the site is used and to improve it.</p>
+    <h3>VISIT AND CLICK ANALYTICS</h3>
+    <ul>
+      <li>When you visit, we record when the visit starts and ends, or the latest activity received while the page is open. The site uses a temporary identifier held in the page memory only; it is not saved in a cookie or local storage.</li>
+      <li>We record your country using a country code supplied in the request by Cloudflare. Our analytics code does not read or store your IP address.</li>
+      <li>When you interact with the site, we may record which site element was clicked, the time of the click and the country code.</li>
+      <li>Analytics records are stored in our Supabase project. Access to these analytics records is restricted to the site operator.</li>
+      <li>Analytics records are scheduled for automatic deletion after 90 days.</li>
+    </ul>
+    <h3>OTHER INFORMATION YOU SUBMIT</h3>
+    <p>If you use interactive features such as the guestlist, message submissions, game leaderboards or the shop, information you choose to submit may be processed to provide that feature. Payments and checkout may be handled by external payment and security providers.</p>
+    <h3>THIRD-PARTY SERVICES</h3>
+    <p>The website uses services such as Cloudflare, Supabase and embedded or linked third-party content. Those providers may process technical information under their own privacy policies when their services are used.</p>
+    <h3>CONTACT</h3>
+    <p>For questions about this statement or information submitted through the website, contact us through our official social channels.</p>
+    <p class="privacy-updated">Last updated: 12 December 2026</p>
+  </div>
+</section>
+
 <section class="window shop-window" id="shopWindow" hidden>
   <header class="window-title">
     <span>SHOP.exe — IRS DIGITAL GOODS</span>
@@ -347,7 +373,7 @@
   <button class="quick-icon" id="quickMail" aria-label="Book a show" title="Book a show">✉</button>
   <button class="quick-icon ie" id="quickIE" aria-label="Internet Explorer" title="Internet Explorer">e</button>
   <button class="quick-icon" id="quickPlayer" aria-label="Audio terminal" title="Audio terminal">♫</button>
-  <div class="taskbar-spacer"></div><div class="tray">IRS · EST. 1997</div>
+  <div class="taskbar-spacer"></div><div class="tray"><button id="privacyLink" type="button">PRIVACY</button></div>
 </footer>
 </main>
 <script src="script.js"></script>
