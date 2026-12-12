@@ -1221,3 +1221,10 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
 .tray button{border:0;background:transparent;padding:2px 4px;color:#333;font:11px Tahoma;cursor:pointer;text-decoration:underline}
 .tray button:focus-visible{outline:1px dotted #111;outline-offset:2px}
 @media(max-width:650px){.tray{display:block;padding:7px 5px;white-space:nowrap}.tray button{font-size:10px}}
+
+
+.mobile-only-entry { display: none; }
+@media (max-width: 650px) {
+  .mobile-only-entry { display: flex; }
+  .tray { display: none !important; }
+}
