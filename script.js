@@ -709,6 +709,12 @@ const pendingSnakeScores = { normal: 0, more: 0 };
 function updateSnakeSubmitPanels() {
   $("snakeSubmit").hidden = snakeMode !== "normal" || pendingSnakeScores.normal === 0;
   $("snakeMoreSubmit").hidden = snakeMode !== "more" || pendingSnakeScores.more === 0;
+  $("snakePendingScore").textContent = pendingSnakeScores.normal
+    ? `SCORE TO SUBMIT: ${pendingSnakeScores.normal}`
+    : "";
+  $("snakeMorePendingScore").textContent = pendingSnakeScores.more
+    ? `SCORE TO SUBMIT: ${pendingSnakeScores.more}`
+    : "";
 }
 
 function resizeSnakeBoard() {
