@@ -533,6 +533,7 @@ let snakeMode = "normal";
 const SUPABASE_URL = "https://wyygbaxkwqjuloywnxns.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8iKzf4qBwlOCemlWt3H7uA_ucIFxN0Y";
 const CLICK_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-click`;
+const VISIT_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-visit`;
 const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
 const MORE_LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_more_leaderboard`;
 
@@ -559,6 +560,39 @@ document.addEventListener("click", event => {
     keepalive: true
   }).catch(() => {});
 }, true);
+
+// Anonymous visit timing: the random session ID exists only in this page's memory.
+(() => {
+  if (!window.crypto?.randomUUID) return;
+
+  const sessionId = window.crypto.randomUUID();
+  let ended = false;
+
+  function sendVisitEvent(action, keepalive = false) {
+    fetch(VISIT_ANALYTICS_URL, {
+      method: "POST",
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ session_id: sessionId, action }),
+      keepalive
+    }).catch(() => {});
+  }
+
+  sendVisitEvent("start");
+  const heartbeat = window.setInterval(() => {
+    if (!document.hidden && !ended) sendVisitEvent("heartbeat");
+  }, 60000);
+
+  window.addEventListener("pagehide", () => {
+    if (ended) return;
+    ended = true;
+    window.clearInterval(heartbeat);
+    sendVisitEvent("end", true);
+  }, { once: true });
+})();
 
 async function loadSnakeScores(more = false) {
   const list = $(more ? "snakeMoreLeaderboardList" : "snakeLeaderboardList");
