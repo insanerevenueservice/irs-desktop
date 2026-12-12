@@ -32,7 +32,7 @@ Deno.serve(async (request) => {
     }
 
     // Cloudflare supplies a country code; this function never reads or stores an IP address.
-    const headerCountry = (request.headers.get("cf-ipcountry") || "").trim().toUpperCase();
+    const headerCountry = (request.headers.get("x-visitor-country") || "").trim().toUpperCase();
     const country = /^[A-Z]{2}$/.test(headerCountry) && headerCountry !== "XX"
       ? headerCountry
       : null;
