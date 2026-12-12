@@ -49,6 +49,7 @@ $("openShop").addEventListener("click", () => showWindow("shopWindow"));
 $("quickIE").addEventListener("click", () => showWindow("videoWindow"));
 $("openPlayer").addEventListener("click", () => showWindow("playerWindow"));
 $("quickPlayer").addEventListener("click", () => showWindow("playerWindow"));
+$("privacyLink").addEventListener("click", () => showWindow("privacyWindow"));
 $("quickMail").addEventListener("click", () => {
   location.href = "mailto:Bookings@momo-records.com?subject=Booking%20enquiry";
 });
