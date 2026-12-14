@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <link rel="icon" href="./favicon.ico" type="image/x-icon">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#bdbdbd">
+  <title>Insane Revenue Service – Official Website</title>
+  <meta name="description" content="Official website of Insane Revenue Service. Discover music, releases, live shows and more.">
+  <link rel="canonical" href="https://insanerevenueservice.github.io/irs-desktop/">
+  <link rel="stylesheet" href="98.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="desktop" aria-label="Insane Revenue Service desktop">
+  <div id="yeahDawg" aria-label="Yeah Dawg" hidden>
+  <img id="yeahDawgImage" src="assets/yeahdawg1.png" alt="Yeah Dawg">
+</div>
+  <div class="desktop-heading"><h1 class="desktop-title">INSANE REVENUE SERVICE</h1></div>
+  <section class="window guestlist-widget" id="guestlistWindow">
+    <div class="guestlist-title window-title">INDIESTAD NIEUWJAARSBORREL</div>
+    <p>PARADISO · 2 JANUARI</p>
+    <p>GET ON THE GUESTLIST</p>
+    <form id="guestlistForm">
+      <input
+        id="guestlistName"
+        type="text"
+        maxlength="80"
+        placeholder="Your name"
+        autocomplete="name"
+        required
+      >
+      <button type="submit" id="guestlistSubmit">ADD ME</button>
+    </form>
+    <div id="guestlistStatus" aria-live="polite"></div>
+  </section>
+
+  <section class="window guestlist-widget digital-download-widget" id="digitalDownloadWidget">
+    <div class="guestlist-title window-title">IRS DIGITAL DOWNLOAD</div>
+    <div class="shop-body">
+      <div id="desktopDigitalDownloadHost"></div>
+    </div>
+  </section>
+
+    <a class="desktop-item shows" href="https://www.bandsintown.com/a/15676331" target="_blank" rel="noopener">
+    <img src="assets/folder-shows.png" alt=""><span class="item-label">Shows</span>
+  </a>
+  <a class="desktop-item instagram" href="https://www.instagram.com/insanerevenueservice/" target="_blank" rel="noopener">
+    <img src="assets/folder-instagram.png" alt=""><span class="item-label">Instagram</span>
+  </a>
+  <a class="desktop-item speed" href="https://insanerevenueservice.github.io/Card" target="_blank" rel="noopener">
+    <img src="assets/speed-dial.png" alt=""><span class="item-label">Speed Dial</span>
+  </a>
+  <a class="desktop-item book" href="mailto:Bookings@momo-records.com?subject=Booking%20enquiry">
+    <img src="assets/email.png" alt=""><span class="item-label">Book a show</span>
+  </a>
+    <button class="desktop-item ie-shortcut" id="openIE" type="button">
+    <img src="assets/internet-explorer.png" alt=""><span class="item-label">Internet Explorer</span>
+  </button>
+  <button class="desktop-item shop-shortcut" id="openShop" type="button">
+    <img src="assets/shop.png" alt="">
+    <span class="item-label">SHOP.exe</span>
+  </button>
+  <button class="desktop-item winamp-shortcut" id="openPlayer" type="button">
+    <img src="assets/winamp.png" alt=""><span class="item-label">Audio terminal</span>
+  </button>
+  <button class="desktop-item john-shortcut" id="openJohn" type="button">
+    <img src="assets/john.png" alt=""><span class="item-label">John de Mol</span>
+  </button>
+  <button class="desktop-item train-shortcut" id="startTrain" type="button">
+    <img src="assets/jonkotrain.png" alt=""><span class="item-label">jonkotrain</span>
+  </button>
+<button class="desktop-item irs-tv-shortcut" id="openIRSTV" type="button">
+  <img src="assets/irstv.png" alt="">
+  <span class="item-label">IRS TV</span>
+  </button>
+  <button class="desktop-item snake-shortcut" id="openSnakeDesktop" type="button">
+    <img src="assets/Snake.png" alt=""><span class="item-label">Snake 97</span>
+  </button>
+  <button class="desktop-item minesweeper-shortcut" id="openMinesweeperDesktop" type="button">
+    <img src="assets/minesweeper.png" alt=""><span class="item-label">Minesweeper</span>
+  </button>
+  <button class="desktop-item offices-shortcut desktop-only-icon" id="openBackroomsDesktop" type="button">
+    <img src="assets/theoffices.png" alt=""><span class="item-label">The Offices</span>
+  </button>
+  <button class="desktop-item pong-shortcut desktop-only-icon" id="openPongDesktop" type="button">
+    <img src="assets/pong.png" alt=""><span class="item-label">Pong</span>
+  </button>
+  <button class="desktop-item invaders-shortcut desktop-only-icon" id="openInvadersDesktop" type="button">
+    <img src="assets/invaders.png" alt=""><span class="item-label">Space Invaders</span>
+  </button>
+  <button class="desktop-item cassette-shortcut" id="screenCassette" type="button" hidden>
+    <img src="assets/cassette.png" alt="">
+    <span class="item-label">Recovered Tape 1</span>
+  </button>
+  <button class="desktop-item cassette-shortcut yeahdawg-tape-shortcut"
+        id="yeahDawgTape"
+        type="button"
+        hidden>
+  <img src="assets/cassette.png" alt="">
+  <span class="item-label">Collectable Tape 3</span>
+</button>
+
+<button class="desktop-item cassette-shortcut tape4-shortcut" id="collectableTape4" type="button" hidden>
+  <img src="assets/cassette.png" alt="">
+  <span class="item-label">Collectable Tape 4</span>
+</button>
+
+  <button class="desktop-item recycle-shortcut" id="openRecycle" type="button" hidden>
+    <img src="assets/recycle.png" alt="">
+    <span class="item-label">Recycle Bin</span>
+  </button>
+
+  <section id="screensaver" hidden>
+    <img id="screensaverLogo" src="assets/irs.png" alt="">
+    <div id="screensaverConfetti"></div>
+  </section>
+
+  <section class="window recycle-window" id="recycleWindow" hidden>
+    <header class="window-title">
+      <span>RECYCLE BIN — CLASSIFIED ARCHIVE</span>
+      <button class="close" data-close="recycleWindow">×</button>
+    </header>
+    <div class="recycle-body">
+      <p>RECOVERED MATERIAL — HANDLE WITH CARE</p>
+      <div id="recycleFiles" class="recycle-files"></div>
+      <div id="recycleViewer" class="recycle-viewer" hidden></div>
+      <hr>
+      <div class="notepad">
+        <strong>NOTEPAD — LEAVE A MESSAGE FOR THE NEXT VISITOR</strong>
+        <input id="recycleAuthor" maxlength="30" placeholder="Your name (optional)">
+        <textarea id="recycleMessage" maxlength="500" placeholder="Write a message..." rows="4"></textarea>
+        <button id="sendRecycleMessage" type="button">SAVE MESSAGE</button>
+        <div id="recycleMessageStatus" aria-live="polite"></div>
+        <div id="recycleMessages"></div>
+      </div>
+    </div>
+  </section>
+  <div id="trainLayer" aria-hidden="true">
+    <img id="trainImage" src="assets/train.png" alt="">
+  </div>
+
+  <section class="window video-window" id="videoWindow" hidden>
+    <header class="window-title"><span>INTERNET EXPLORER — VIDEO TRANSMISSION</span><button class="close" data-close="videoWindow">×</button></header>
+    <div class="ie-toolbar"><span>←</span><span>→</span><span>↻</span><div>http://www.youtube.com/</div></div>
+    <div class="window-body">
+      <div class="video-frame" id="videoFrame">
+        <button id="playVideo" class="play-video"><span>▶</span><br>INITIATE TRANSMISSION</button>
+      </div>
+      <p class="window-note">AUTHORIZED VIEWING ONLY · CLICK TO PLAY</p>
+      <p class="video-fallback">If the embedded transmission is blocked, <a href="https://www.youtube.com/watch?v=3NJEFZtLr9I" target="_blank" rel="noopener">open it directly on YouTube</a>.</p>
+    </div>
+  </section>
+
+  <section class="window player-window" id="playerWindow" hidden aria-label="IRS audio player">
+    <header class="window-title"><span>DEPARTMENT OF THE PARTY · AUDIO DIVISION</span><button class="close" data-close="playerWindow">×</button></header>
+    <div class="winamp-shell">
+      <div class="player-top">
+        <div class="seal">IRS<br><small>💲💲💲</small></div>
+        <div class="display">
+          <div class="display-label">AUTHORIZED AUDIO RECORDS</div>
+          <div class="track-name" id="trackName">NO RECORD SELECTED</div>
+          <div class="time-row"><span id="elapsed">00:00</span><span id="duration">00:00</span></div>
+          <input id="seek" type="range" min="0" max="100" value="0" aria-label="Track position">
+        </div>
+      </div>
+      <div class="transport">
+        <button id="prev" title="Previous">|◀</button><button id="play" title="Play">▶</button><button id="pause" title="Pause">Ⅱ</button><button id="stop" title="Stop">■</button><button id="next" title="Next">▶|</button>
+        <label class="volume">AUDIO COMPLIANCE <input id="volume" type="range" min="0" max="1" step=".01" value=".7"></label>
+      </div>
+      <div class="playlist-head">AUTHORIZED PLAYLIST <span>FILE NO. 0001–----</span></div>
+      <ol id="playlist" class="playlist"><li class="empty-playlist">NO AUDIO RECORDS ON FILE</li></ol>
+      <div class="player-foot">ROYALTIES PAYED: <span class="equalizer">lots</span></div>
+      <audio id="audio" preload="metadata"></audio>
+    </div>
+  </section>
+
+<section class="window snake-window" id="snakeWindow" hidden>
+  <header class="window-title">
+    <span>SNAKE 97 — RECREATIONAL SOFTWARE</span>
+    <button class="close" data-close="snakeWindow">×</button>
+  </header>
+
+  <div class="snake-shell">
+    <div class="snake-score">
+      <span>SCORE: <span id="snakeScore">0</span></span>
+      <span id="snakeStatus">PAUSED</span>
+    </div>
+
+    <div class="snake-mode-controls">
+      <button id="snakePause">PAUSE</button>
+      <button id="snakeMore">I WANT MORE</button>
+      <button id="snakeNormal" hidden>BACK TO NORMAL SNAKE</button>
+    </div>
+
+    <canvas id="snakeCanvas" width="400" height="300" aria-label="Snake game"></canvas>
+
+    <div class="snake-help">JOYSTICK / ARROW KEYS TO MOVE · SPACE TO PAUSE</div>
+
+    <div id="snakeSubmit" hidden>
+      <p>GAME OVER — ENTER YOUR NAME FOR THE LEADERBOARD</p>
+      <input id="snakePlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
+      <button id="snakeSubmitScore" type="button">SUBMIT SCORE</button>
+      <span class="snake-pending-score" id="snakePendingScore"></span>
+      <span id="snakeSubmitStatus"></span>
+    </div>
+
+    <div class="snake-leaderboard-wrap" id="snakeLeaderboardWrap">
+      <button class="snake-leaderboard-toggle" id="snakeLeaderboardToggle"
+        type="button" aria-expanded="false" aria-controls="snakeLeaderboardPanel">
+        WORLD HIGH SCORES ▾
+      </button>
+      <div class="snake-leaderboard-panel" id="snakeLeaderboardPanel">
+        <div id="snakeLeaderboard">
+          <strong>WORLD HIGH SCORES</strong>
+          <ol id="snakeLeaderboardList"><li>LOADING...</li></ol>
+        </div>
+      </div>
+    </div>
+
+    <div id="snakeMoreSubmit" hidden>
+      <p>GAME OVER — ENTER YOUR NAME FOR THE I WANT MORE LEADERBOARD</p>
+      <input id="snakeMorePlayerName" maxlength="16" placeholder="Your name" autocomplete="nickname">
+      <button id="snakeMoreSubmitScore" type="button">SUBMIT SCORE</button>
+      <span class="snake-pending-score" id="snakeMorePendingScore"></span>
+      <span id="snakeMoreSubmitStatus"></span>
+    </div>
+
+    <div id="snakeMoreLeaderboard" hidden>
+      <strong>I WANT MORE — WORLD HIGH SCORES</strong>
+      <ol id="snakeMoreLeaderboardList"><li>LOADING...</li></ol>
+    </div>
+
+    <div class="snake-joystick" id="snakeJoystick" aria-label="Snake movement joystick">
+      <div class="snake-joystick-knob" id="snakeJoystickKnob"></div>
+    </div>
+  </div>
+</section>
+
+  <section class="window minesweeper-window" id="minesweeperWindow" hidden>
+    <header class="window-title"><span>MINESWEEPER</span><button class="close" data-close="minesweeperWindow">×</button></header>
+    <iframe id="minesweeperFrame" title="Minesweeper game" data-src="minesweeper.html"></iframe>
+  </section>
+  <section class="window embedded-game-window backrooms-window" id="backroomsWindow" hidden>
+    <header class="window-title"><span>THE OFFICES — RESTRICTED AREA</span><button class="close" data-close="backroomsWindow">×</button></header>
+    <iframe id="backroomsFrame" title="The Backrooms game" data-src="https://danielkinsner.github.io/backrooms-game/" allow="fullscreen; gamepad; pointer-lock" allowfullscreen></iframe>
+  </section>
+  <section class="window embedded-game-window pong-window" id="pongWindow" hidden>
+    <header class="window-title"><span>PONG — RECREATIONAL SOFTWARE</span><button class="close" data-close="pongWindow">×</button></header>
+    <iframe id="pongFrame" title="Pong game" data-src="pong/index.html"></iframe>
+  </section>
+  <section class="window embedded-game-window invaders-window" id="invadersWindow" hidden>
+    <header class="window-title"><span>SPACE INVADERS — RECREATIONAL SOFTWARE</span><button class="close" data-close="invadersWindow">×</button></header>
+    <iframe id="invadersFrame" title="Space Invaders game" data-src="space-invaders/index.html"></iframe>
+  </section>
+
+  <section class="john-overlay" id="johnOverlay" hidden aria-label="John de Mol messages"></section>
+
+  <section class="virus-overlay" id="virusOverlay" hidden>
+    <div class="virus-header">CRITICAL SYSTEM ERROR</div>
+    <div class="virus-copy">YOUR COMPUTER HAS BEEN COMPROMISED.<br>THIS IS A SIMULATED RETRO VIRUS.</div>
+    <div id="virusPopups"></div>
+    <button id="virusReload">RELOAD PAGE TO RESTORE SYSTEM</button>
+  </section>
+
+  <nav class="start-menu" id="startMenu" aria-label="Start menu">
+    <div class="menu-banner"><span>INSANE REVENUE SERVICE</span></div>
+    <div class="menu-content">
+      <div class="menu-heading">IRS DOCUMENT ARCHIVE</div>
+      <a href="https://www.irs.gov/pub/irs-pdf/f1040s1.pdf" target="_blank" rel="noopener"><img src="assets/Document.png" alt="">Form 1040 Schedule 1</a>
+      <a href="https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf" target="_blank" rel="noopener"><img src="assets/Document.png" alt="">Form 1040 Schedule 1-A</a>
+      <a href="https://www.irs.gov/pub/irs-pdf/f1040s2.pdf" target="_blank" rel="noopener"><img src="assets/Document.png" alt="">Form 1040 Schedule 2</a>
+      <a href="https://www.irs.gov/pub/irs-pdf/f1040s3.pdf" target="_blank" rel="noopener"><img src="assets/Document.png" alt="">Form 1040 Schedule 3</a>
+      <a href="https://www.irs.gov/pub/irs-pdf/i1040gi.pdf" target="_blank" rel="noopener"><img src="assets/Document.png" alt="">Instructions for Form 1040</a>
+      <div class="menu-heading">INTERNET & ENTERTAINMENT</div>
+      <a href="https://www.youtube.com/watch?v=K1y5akduh74" target="_blank" rel="noopener"><span class="menu-symbol">▶</span>YouTube</a>
+      <button id="openSnake"><img src="assets/Snake.png" alt="">Snake 97</button>
+      <button id="openMinesweeper"><img src="assets/minesweeper.png" alt="">Minesweeper</button>
+      <button id="openPong" class="desktop-only-entry"><img src="assets/pong.png" alt="">Pong</button>
+      <button id="openInvaders" class="desktop-only-entry"><img src="assets/invaders.png" alt="">Space Invaders</button>
+      <div class="menu-heading">PUBLICATIONS</div>
+
+      <a id="zineMenuLink" class="zine-link" href="#" download hidden><img src="assets/Document.png" alt=""><span id="zineMenuLabel">Zine download</span></a>
+      <button id="privacyMenuLink" class="mobile-only-entry" type="button"><span class="menu-symbol">ⓘ</span>Privacy</button>
+    </div>
+  </nav>
+
+<section class="window irs-tv-window" id="irsTvWindow" hidden>
+  <header class="window-title">
+    <span>IRS TELEVISION NETWORK</span>
+    <button class="close" data-close="irsTvWindow">×</button>
+  </header>
+
+  <div class="irs-tv-set">
+    <div class="irs-tv-screen" id="irsTvScreen"></div>
+    <img class="irs-tv-frame" src="assets/tvframe.png" alt="">
+  </div>
+</section>
+
+
+<div class="irs-tv-video-host" id="irsTvVideoHost">
+  <video id="irsTvVideo" muted autoplay playsinline preload="auto"></video>
+</div>
+
+<section class="window privacy-window" id="privacyWindow" hidden>
+  <header class="window-title">
+    <span>PRIVACY STATEMENT</span>
+    <button class="close" data-close="privacyWindow" aria-label="Close privacy statement">×</button>
+  </header>
+  <div class="privacy-body">
+    <h2>YOUR PRIVACY</h2>
+    <p>This website uses limited analytics to understand how the site is used and to improve it.</p>
+    <h3>VISIT AND CLICK ANALYTICS</h3>
+    <ul>
+      <li>When you visit, we record when the visit starts and ends, or the latest activity received while the page is open. The site uses a temporary identifier held in the page memory only; it is not saved in a cookie or local storage.</li>
+      <li>We record your country using a country code supplied in the request by Cloudflare. Our analytics code does not read or store your IP address.</li>
+      <li>When you interact with the site, we may record which site element was clicked, the time of the click and the country code.</li>
+      <li>Analytics records are stored in our Supabase project. Access to these analytics records is restricted to the site operator.</li>
+      <li>Analytics records are scheduled for automatic deletion after 90 days.</li>
+    </ul>
+    <h3>OTHER INFORMATION YOU SUBMIT</h3>
+    <p>If you use interactive features such as the guestlist, message submissions, game leaderboards or the shop, information you choose to submit may be processed to provide that feature. Payments and checkout may be handled by external payment and security providers.</p>
+    <h3>THIRD-PARTY SERVICES</h3>
+    <p>The website uses services such as Cloudflare, Supabase and embedded or linked third-party content. Those providers may process technical information under their own privacy policies when their services are used.</p>
+    <h3>CONTACT</h3>
+    <p>For questions about this statement or information submitted through the website, contact us through our official social channels.</p>
+    <p class="privacy-updated">Last updated: 12 December 2026</p>
+  </div>
+</section>
+
+<section class="window shop-window" id="shopWindow" hidden>
+  <header class="window-title">
+    <span>SHOP.exe — IRS DIGITAL GOODS</span>
+    <button class="close" data-close="shopWindow">×</button>
+  </header>
+
+   <div class="shop-body">
+    <h2>INSANE REVENUE SERVICE</h2>
+
+    <div class="shop-catalog" id="shopCatalog">
+      <button class="shop-product" id="openDigitalDownload" type="button">
+        <img src="assets/digitaldownload.png" alt="">
+        <span>digital download single <em>IRS</em></span>
+      </button>
+    </div>
+
+    <div id="shopProductView" hidden>
+      <button id="shopBackToCatalog" type="button">BACK TO CATALOG</button>
+      <h3>IRS — DIGITAL AUDIO</h3>
+      <p>WAV + MP3 DOWNLOAD</p>
+
+      <form id="shopOrderForm">
+        <label for="shopAmount">take it free or give us money €€€ (doesn't accept decimals)</label>
+        <input id="shopAmount" type="number" min="0" max="99999999.99"
+          step="0.01" value="0.00" required>
+
+        <div id="shopTurnstile"></div>
+
+        <button id="shopBuyButton" type="submit">CONTINUE</button>
+        <p id="shopStatus" aria-live="polite"></p>
+        <div id="shopDownloads" hidden>
+          <button type="button" id="shopDownloadMp3">DOWNLOAD MP3</button>
+          <button type="button" id="shopDownloadWav">DOWNLOAD WAV</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="taskbar" id="taskbar">
+  <button id="startButton" class="start-button"><span class="windows-flag"><i></i><i></i><i></i><i></i></span>Start</button>
+  <div class="bar-divider"></div>
+  <button class="quick-icon" id="quickMail" aria-label="Book a show" title="Book a show">✉</button>
+  <button class="quick-icon ie" id="quickIE" aria-label="Internet Explorer" title="Internet Explorer">e</button>
+  <button class="quick-icon" id="quickPlayer" aria-label="Audio terminal" title="Audio terminal">♫</button>
+  <div class="taskbar-spacer"></div><div class="tray"><button id="privacyLink" type="button">PRIVACY</button></div>
+</footer>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

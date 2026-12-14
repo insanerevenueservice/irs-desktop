@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://insanerevenueservice.github.io/irs-desktop/sitemap.xml
