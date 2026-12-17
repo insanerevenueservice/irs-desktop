@@ -77,8 +77,10 @@ function openEmbeddedGame(windowId, frameId) {
 }
 $("openBackroomsDesktop").addEventListener("click", () => openEmbeddedGame("backroomsWindow", "backroomsFrame"));
 $("openPongDesktop").addEventListener("click", () => openEmbeddedGame("pongWindow", "pongFrame"));
+$("openPaintDesktop").addEventListener("click", () => openEmbeddedGame("paintWindow", "paintFrame"));
 $("openInvadersDesktop").addEventListener("click", () => openEmbeddedGame("invadersWindow", "invadersFrame"));
 $("openPong").addEventListener("click", () => openEmbeddedGame("pongWindow", "pongFrame"));
+$("openPaint").addEventListener("click", () => openEmbeddedGame("paintWindow", "paintFrame"));
 $("openInvaders").addEventListener("click", () => openEmbeddedGame("invadersWindow", "invadersFrame"));
 document.querySelectorAll("[data-close]").forEach(button => {
   button.addEventListener("click", () => {
