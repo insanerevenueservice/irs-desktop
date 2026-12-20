@@ -1245,62 +1245,62 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
     left: 8px;
     transform: none;
     box-sizing: border-box;
-    width: min(195px, 50vw);
-    max-height: calc((100dvh - var(--taskbar-h) - 24px) / 2);
+    width: min(140px, 38vw);
+    max-height: calc((100dvh - var(--taskbar-h) - 24px) / 4);
     overflow-y: auto;
     z-index: 6;
-    padding: 4px;
+    padding: 3px;
   }
 
   .digital-download-widget .guestlist-title {
-    padding: 5px 6px;
-    font-size: 10px;
+    padding: 4px;
+    font-size: 9px;
   }
 
   .digital-download-widget .shop-body {
-    padding: 4px 4px 3px;
+    padding: 3px;
   }
 
   .digital-download-widget .shop-body h3 {
-    font-size: 12px;
-    line-height: 1.15;
-    margin: 3px 0;
+    font-size: 10px;
+    line-height: 1.1;
+    margin: 2px 0;
   }
 
   .digital-download-widget .shop-body p,
   .digital-download-widget .shop-body label {
-    font-size: 9px;
-    line-height: 1.15;
-    margin: 3px 0;
+    font-size: 8px;
+    line-height: 1.1;
+    margin: 2px 0;
   }
 
   .digital-download-widget #shopAmount {
     box-sizing: border-box;
-    height: 29px;
-    padding: 3px 5px;
-    margin: 4px 0 5px;
-    font-size: 14px;
+    height: 25px;
+    padding: 2px 4px;
+    margin: 3px 0;
+    font-size: 12px;
   }
 
   .digital-download-widget #shopTurnstile {
-    min-height: 40px;
-    margin: 2px 0;
-    transform: scale(.58);
+    min-height: 30px;
+    margin: 1px 0;
+    transform: scale(.48);
     transform-origin: left top;
   }
 
   .digital-download-widget #shopBuyButton,
   .digital-download-widget #shopDownloads button {
-    min-height: 28px;
-    padding: 4px 7px;
-    margin: 3px 2px 3px 0;
-    font-size: 10px !important;
+    min-height: 24px;
+    padding: 3px 5px;
+    margin: 2px 1px 2px 0;
+    font-size: 9px !important;
   }
 
   .digital-download-widget #shopStatus {
-    font-size: 9px;
-    line-height: 1.15;
-    margin: 2px 0;
+    font-size: 8px;
+    line-height: 1.1;
+    margin: 1px 0;
   }
 
   .shop-window #shopCatalog {
