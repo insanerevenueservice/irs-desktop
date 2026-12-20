@@ -1244,6 +1244,76 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
     bottom: auto;
     left: 8px;
     transform: none;
+    box-sizing: border-box;
+    width: min(195px, 50vw);
+    max-height: calc((100dvh - var(--taskbar-h) - 24px) / 2);
+    overflow-y: auto;
+    z-index: 6;
+    padding: 4px;
+  }
+
+  .digital-download-widget .guestlist-title {
+    padding: 5px 6px;
+    font-size: 10px;
+  }
+
+  .digital-download-widget .shop-body {
+    padding: 4px 4px 3px;
+  }
+
+  .digital-download-widget .shop-body h3 {
+    font-size: 12px;
+    line-height: 1.15;
+    margin: 3px 0;
+  }
+
+  .digital-download-widget .shop-body p,
+  .digital-download-widget .shop-body label {
+    font-size: 9px;
+    line-height: 1.15;
+    margin: 3px 0;
+  }
+
+  .digital-download-widget #shopAmount {
+    box-sizing: border-box;
+    height: 29px;
+    padding: 3px 5px;
+    margin: 4px 0 5px;
+    font-size: 14px;
+  }
+
+  .digital-download-widget #shopTurnstile {
+    min-height: 40px;
+    margin: 2px 0;
+    transform: scale(.58);
+    transform-origin: left top;
+  }
+
+  .digital-download-widget #shopBuyButton,
+  .digital-download-widget #shopDownloads button {
+    min-height: 28px;
+    padding: 4px 7px;
+    margin: 3px 2px 3px 0;
+    font-size: 10px !important;
+  }
+
+  .digital-download-widget #shopStatus {
+    font-size: 9px;
+    line-height: 1.15;
+    margin: 2px 0;
+  }
+
+  .shop-window #shopCatalog {
+    display: none;
+  }
+}@media (max-width: 650px) {
+  .digital-download-widget {
+    display: block !important;
+    position: absolute;
+    top: 13%;
+    bottom: auto;
+    left: 8px;
+    transform: none;
     width: min(195px, 50vw);
     max-height: calc((100dvh - var(--taskbar-h) - 24px) / 2);
     overflow-y: auto;
