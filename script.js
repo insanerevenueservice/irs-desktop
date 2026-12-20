@@ -1850,14 +1850,22 @@ const shopCatalog = $("shopCatalog");
 const shopProductView = $("shopProductView");
 const desktopDigitalDownload = !window.matchMedia("(max-width: 650px)").matches;
 
-if (desktopDigitalDownload) {
+{
   const host = $("desktopDigitalDownloadHost");
   if (host && shopProductView) {
     shopProductView.hidden = false;
     host.append(shopProductView);
   }
-  shopCatalog?.remove();
-  $("shopBackToCatalog")?.remove();
+
+  if (desktopDigitalDownload) {
+    shopCatalog?.remove();
+    $("shopBackToCatalog")?.remove();
+  } else {
+    // On phones, the download is its own always-visible window, not a Shop item.
+    $("openDigitalDownload")?.remove();
+    shopCatalog?.remove();
+    $("shopBackToCatalog")?.remove();
+  }
 
   shopInitializeTurnstile();
 }
@@ -2103,7 +2111,7 @@ async function shopHandlePaymentReturn() {
 
   if (params.get("shop") !== "return") return;
 
-  showWindow(desktopDigitalDownload ? "digitalDownloadWidget" : "shopWindow");
+  showWindow("digitalDownloadWidget");
   shopShowProduct();
   shopInitializeTurnstile();
 
