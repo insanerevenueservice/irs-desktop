@@ -1235,7 +1235,6 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
 }
 
 
-/* Compact, always-visible digital download window on phones. */
 @media (max-width: 650px) {
   .digital-download-widget {
     display: block !important;
@@ -1304,7 +1303,7 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   }
 
 
-  /* Keep the main action above the anti-bot check on narrow screens. */
+
   .digital-download-widget #shopOrderForm {
     display: flex;
     flex-direction: column;
