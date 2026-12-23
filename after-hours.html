@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0b">
+  <title>AFTER HOURS: INSANE REVENUE SERVICE × ELIJAH WOOD — WEESPERPLEIN</title>
+  <meta name="description" content="A fictional underground rave archive: Insane Revenue Service descend into the sealed subway bunker beneath Amsterdam's Weesperplein, with Elijah Wood billed as guest DJ.">
+  <meta name="robots" content="index,follow">
+  <link rel="canonical" href="https://insanerevenueservice.github.io/irs-desktop/after-hours.html">
+  <style>
+    :root {
+      color-scheme: dark;
+      --void: #090d0b;
+      --panel: #111915;
+      --panel-light: #18231d;
+      --acid: #c8ff39;
+      --acid-dim: #78952c;
+      --paper: #d7ddcf;
+      --muted: #8d998e;
+      --rust: #d65b38;
+      --line: #354238;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--void); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--paper);
+      background:
+        radial-gradient(ellipse at 50% 0%, rgba(77, 104, 55, .19), transparent 48%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.018) 0, rgba(255,255,255,.018) 1px, transparent 1px, transparent 4px),
+        var(--void);
+      font-family: "Courier New", monospace;
+    }
+    a { color: var(--acid); }
+    .wrap { width: min(940px, calc(100% - 32px)); margin: 0 auto; }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 0 14px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .masthead {
+      padding: clamp(42px, 9vw, 92px) 0 34px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .kicker {
+      color: var(--acid);
+      font-size: 11px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    h1 {
+      max-width: 850px;
+      margin: 20px auto 16px;
+      color: var(--paper);
+      font-family: Impact, "Arial Narrow", sans-serif;
+      font-size: clamp(42px, 9vw, 92px);
+      font-weight: 900;
+      line-height: .9;
+      letter-spacing: -.035em;
+      text-transform: uppercase;
+    }
+    h1 span { color: var(--acid); }
+    .standfirst {
+      max-width: 650px;
+      margin: 22px auto 0;
+      color: #b6c0b3;
+      font-size: clamp(13px, 2vw, 16px);
+      line-height: 1.65;
+    }
+    .event-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      margin: 26px 0 0;
+      border: 1px solid var(--line);
+      background: rgba(17,25,21,.85);
+    }
+    .event-strip div { padding: 15px 10px; text-align: center; }
+    .event-strip div + div { border-left: 1px solid var(--line); }
+    .event-strip small {
+      display: block;
+      margin-bottom: 7px;
+      color: var(--muted);
+      font-size: 9px;
+      letter-spacing: .2em;
+    }
+    .event-strip strong {
+      color: var(--acid);
+      font-size: clamp(12px, 2vw, 16px);
+      letter-spacing: .08em;
+    }
+    main { padding: 42px 0 70px; }
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 250px;
+      gap: 34px;
+      align-items: start;
+    }
+    article { min-width: 0; }
+    .article-label {
+      display: inline-block;
+      margin-bottom: 16px;
+      padding: 6px 9px;
+      color: var(--void);
+      background: var(--acid);
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: .15em;
+    }
+    h2 {
+      margin: 0 0 18px;
+      color: var(--paper);
+      font-size: clamp(23px, 4vw, 34px);
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    article p {
+      color: #bac4b8;
+      font-size: 14px;
+      line-height: 1.85;
+    }
+    article p.lead { color: var(--paper); font-size: 16px; }
+    .pullquote {
+      margin: 28px 0;
+      padding: 20px 22px;
+      border-left: 3px solid var(--acid);
+      background: var(--panel);
+      color: var(--acid);
+      font-size: 19px;
+      line-height: 1.45;
+    }
+    aside {
+      padding: 20px;
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, var(--panel-light), var(--panel));
+    }
+    aside h3 {
+      margin: 0 0 18px;
+      color: var(--acid);
+      font-size: 13px;
+      letter-spacing: .16em;
+    }
+    .lineup { margin: 0; padding: 0; list-style: none; }
+    .lineup li {
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+    }
+    .lineup strong { display: block; color: var(--paper); font-size: 13px; }
+    .lineup span { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .warning {
+      margin-top: 22px;
+      padding: 13px;
+      border: 1px solid rgba(214,91,56,.55);
+      color: #e58b70;
+      font-size: 10px;
+      line-height: 1.6;
+      letter-spacing: .06em;
+    }
+    .dispatch {
+      margin-top: 38px;
+      padding: 22px;
+      border: 1px solid var(--line);
+      background: rgba(17,25,21,.72);
+    }
+    .dispatch h3 {
+      margin: 0 0 10px;
+      color: var(--acid);
+      font-size: 12px;
+      letter-spacing: .2em;
+    }
+    .dispatch p { margin: 0; color: #aeb9ac; font-size: 12px; line-height: 1.8; }
+    footer {
+      padding: 22px 0 34px;
+      border-top: 1px solid var(--line);
+      color: #788378;
+      font-size: 10px;
+      line-height: 1.7;
+      text-align: center;
+    }
+    footer strong { color: var(--rust); }
+    @media (max-width: 700px) {
+      .content-grid { grid-template-columns: 1fr; }
+      aside { order: -1; }
+      .event-strip { grid-template-columns: 1fr; }
+      .event-strip div + div { border-left: 0; border-top: 1px solid var(--line); }
+      .topline { font-size: 8px; letter-spacing: .1em; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topline">
+      <span>AFTER HOURS / FIELD REPORT 009</span>
+      <span>AMSTERDAM · UNDERGROUND FREQUENCIES</span>
+    </div>
+    <header class="masthead">
+      <div class="kicker">One night below the city · September</div>
+      <h1>THE CITY<br>HAD A <span>BASEMENT</span></h1>
+      <p class="standfirst">Insane Revenue Service took the long way down. Beneath Weesperplein, behind a door that was never meant to open, an abandoned subway bunker became a room for the lost, the curious and the last people still dancing.</p>
+      <div class="event-strip">
+        <div><small>LOCATION</small><strong>WEESPERPLEIN / BELOW</strong></div>
+        <div><small>WHEN</small><strong>SEPTEMBER · ONE NIGHT</strong></div>
+        <div><small>STATUS</small><strong>ARCHIVED / CLOSED</strong></div>
+      </div>
+    </header>
+    <main>
+      <div class="content-grid">
+        <article>
+          <span class="article-label">THE LEAKED EVENT FILE</span>
+          <h2>Insane Revenue Service announce a night beneath Amsterdam</h2>
+          <p class="lead">There were no posters on the street, no public ticket link and no address on the invite. The September gathering was said to take place in a deserted underground subway bunker beneath Weesperplein station — a sealed-off piece of the city reimagined, for one night, as a low-ceilinged rave room.</p>
+          <p>Insane Revenue Service were listed as hosts, bringing their own particular brand of disobedient noise into the bunker. The room was imagined in emergency green and sodium red: concrete sweating overhead, cables taped to the floor, bass travelling through old service corridors and a dancefloor assembled where commuters once changed direction.</p>
+          <p>The detail that sent the rumour through the city's after-hours circuit was the guest DJ: Elijah Wood, appearing on the fictional bill for a late set. The listing gave no set time, no running order and no explanation. It simply printed the name in the middle of the page and let the rumour do its work.</p>
+          <div class="pullquote">NO WINDOWS. NO SIGNAL. NO LAST TRAIN TO CATCH.</div>
+          <p>Guests were told to leave the daylight above ground. Down below, the only clock was the kick drum. The bunker became a temporary listening room for warped electronics, industrial percussion and the kind of records that sound better when the ceiling is too low.</p>
+          <p>By morning, the event had already become an archive entry: a location that exists in the city's imagination, a lineup preserved in a stray dispatch, and a September night that refuses to sit neatly on any official calendar.</p>
+          <section class="dispatch">
+            <h3>RECOVERED DISPATCH / 06:14</h3>
+            <p>“The stairs went down further than they should. The signal disappeared first. Then the street noise. By the time the lights turned green, nobody was asking where the exit was.”</p>
+          </section>
+        </article>
+        <aside>
+          <h3>THE NIGHT FILE</h3>
+          <ul class="lineup">
+            <li><strong>INSANE REVENUE SERVICE</strong><span>HOSTS / LIVE TRANSMISSION</span></li>
+            <li><strong>ELIJAH WOOD</strong><span>GUEST DJ / LATE SHIFT</span></li>
+            <li><strong>UNKNOWN SUPPORT</strong><span>UNLISTED / UNCONFIRMED</span></li>
+          </ul>
+          <div class="warning">LOCATION FILE: WEESPERPLEIN SUBLEVEL<br>ACCESS: RESTRICTED IN THIS FICTIONAL ARCHIVE<br>EVENT STATUS: PAST / CLOSED</div>
+        </aside>
+      </div>
+    </main>
+    <footer>
+      <strong>FICTIONAL EVENT ARCHIVE.</strong> This page is an invented, satirical rave listing. It does not announce a real event or imply that Elijah Wood participated in one.
+      <br>AFTER HOURS · INSANE REVENUE SERVICE · SEPTEMBER FILE
+    </footer>
+  </div>
+</body>
+</html>
