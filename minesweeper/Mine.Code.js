@@ -71,9 +71,10 @@ function startTimer() {
   if (game_started || game_ended) return;
   game_started = true;
   timer_id = window.setInterval(() => {
-    time_count = Math.min(currentMode === "more" ? 9999 : 999, time_count + 1);
+    const timeLimit = currentMode === "more" ? 99999 : 999;
+    time_count = Math.min(timeLimit, time_count + 1);
     oRightBox.textContent = String(time_count);
-    if (time_count >= 999) stopTimer();
+    if (time_count >= timeLimit) stopTimer();
   }, 1000);
 }
 
