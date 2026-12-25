@@ -389,3 +389,6 @@
 	font-size: 1px;
 	font-weight: bold;
 }
+body.more-mode .function_right_div {
+	width: 65px;
+}
