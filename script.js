@@ -1307,7 +1307,11 @@ const IRS_TV_VIDEOS = [
 
 let irsTvIndex = Math.floor(Math.random() * IRS_TV_VIDEOS.length);
 let irsTvInitialStart = true;
-
+if (irsTvVideo.readyState >= 2) {
+  console.log = null
+} else {
+  console.log("IRS TV IS LOADING");
+}
 function irsTvPlay() {
   irsTvVideo.play().catch(() => {
   
