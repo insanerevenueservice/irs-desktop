@@ -520,29 +520,6 @@ function setupAudioVolume() {
   }
 }
 
-  try {
-    if (!audioContext) {
-      audioContext = new AudioContextClass();
-      audioSource = audioContext.createMediaElementSource(audio);
-      audioGain = audioContext.createGain();
-      audioSource.connect(audioGain);
-      audioGain.connect(audioContext.destination);
-      audio.volume = 1;
-      audioGain.gain.value = Number($("volume").value);
-    }
-
-    if (audioContext.state === "suspended") {
-      audioContext.resume().catch(() => {});
-    }
-    return true;
-  } catch (error) {
-    console.error("AUDIO VOLUME CONTROL ERROR:", error);
-    audio.volume = Number($("volume").value);
-    return false;
-  }
-  
-}
-
 function loadTrack(index, playNow=false) {
   current = (index + TRACKS.length) % TRACKS.length;
   audio.src = TRACKS[current].src;
