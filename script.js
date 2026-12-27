@@ -409,16 +409,7 @@ $("playVideo").addEventListener("click", () => {
     '<iframe src="https://www.youtube.com/embed/3NJEFZtLr9I?autoplay=1" title="Insane Revenue Service video" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>';
 });
 
-let ctx;
-let audioBuffer = null;
-let activeSource = null;
 
-async function initAudioAsset(assetUrl) {
-  ctx = new (window.AudioContext || window.webkitAudioContext)();
-  const res = await fetch(assetUrl);
-  const arrayBuf = await res.arrayBuffer();
-  audioBuffer = await ctx.decodeAudioData(arrayBuf);
-  
 const TRACKS = [
   { title:"Take It", artist:"Flowered Up", src:"assets/music/Track01.mp3" },
   { title:"There's No Other Way", artist:"Blur", src:"assets/music/Track02.mp3" },
@@ -489,53 +480,7 @@ function setupAudioVolume() {
     audio.volume = Number($("volume").value);
     return false;
   }
-  }
-
-function createImpulse(ctx, duration = 3.0, decay = 2.5) {
-  const length = Math.floor(ctx.sampleRate * duration);
-  const impulse = ctx.createBuffer(2, length, ctx.sampleRate);
-  for (let ch = 0; ch < 2; ch++) {
-    const channelData = impulse.getChannelData(ch);
-    for (let i = 0; i < length; i++) {
-      channelData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
-    }
-  }
-  return impulse;
-}
-
-function playSlowedReverb({ rate = 0.85, wet = 0.4, reverbSeconds = 3.0 } = {}) {
-  if (!audioBuffer) return;
-  if (ctx.state === "suspended") ctx.resume();
-  if (activeSource) activeSource.stop();
-
-  const source = ctx.createBufferSource();
-  source.buffer = audioBuffer;
-  source.playbackRate.value = rate;
-
-  const dryGain = ctx.createGain();
-  const wetGain = ctx.createGain();
-  const highpass = ctx.createBiquadFilter();
-  const convolver = ctx.createConvolver();
-
-  dryGain.gain.value = 1 - wet * 0.4;
-  wetGain.gain.value = wet;
-  highpass.type = "highpass";
-  highpass.frequency.value = 180;
-  convolver.buffer = createImpulse(ctx, reverbSeconds, 2.4);
-
-  // Dry path
-  source.connect(dryGain);
-  dryGain.connect(ctx.destination);
-
-  // Reverb path
-  source.connect(highpass);
-  highpass.connect(convolver);
-  convolver.connect(wetGain);
-  wetGain.connect(ctx.destination);
-
-  source.start(0);
-  activeSource = source;
-}
+  
 }
 
 function loadTrack(index, playNow=false) {
