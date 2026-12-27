@@ -451,6 +451,27 @@ function renderPlaylist() {
 let audioContext = null;
 let audioGain = null;
 let audioSource = null;
+let reverbNode = null;
+let dryGain = null;
+let wetGain = null;
+
+function createReverbImpulse(context) {
+  const seconds = 2.6;
+  const decay = 2.5;
+  const length = context.sampleRate * seconds;
+  const impulse = context.createBuffer(2, length, context.sampleRate);
+
+  for (let channel = 0; channel < 2; channel++) {
+    const data = impulse.getChannelData(channel);
+
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) *
+        Math.pow(1 - i / length, decay);
+    }
+  }
+
+  return impulse;
+}
 
 function setupAudioVolume() {
   const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -459,6 +480,45 @@ function setupAudioVolume() {
     audio.volume = Number($("volume").value);
     return false;
   }
+
+  try {
+    if (!audioContext) {
+      audioContext = new AudioContextClass();
+
+      audioSource = audioContext.createMediaElementSource(audio);
+      audioGain = audioContext.createGain();
+      dryGain = audioContext.createGain();
+      wetGain = audioContext.createGain();
+      reverbNode = audioContext.createConvolver();
+
+      reverbNode.buffer = createReverbImpulse(audioContext);
+
+      audioSource.connect(dryGain);
+      dryGain.connect(audioGain);
+
+      audioSource.connect(reverbNode);
+      reverbNode.connect(wetGain);
+      wetGain.connect(audioGain);
+
+      audioGain.connect(audioContext.destination);
+
+      audio.volume = 1;
+      audioGain.gain.value = Number($("volume").value);
+      dryGain.gain.value = 1;
+      wetGain.gain.value = 0;
+    }
+
+    if (audioContext.state === "suspended") {
+      audioContext.resume().catch(() => {});
+    }
+
+    return true;
+  } catch (error) {
+    console.error("AUDIO EFFECTS ERROR:", error);
+    audio.volume = Number($("volume").value);
+    return false;
+  }
+}
 
   try {
     if (!audioContext) {
@@ -509,6 +569,38 @@ $("volume").addEventListener("input", e => {
   } else {
     audio.volume = volume;
   }
+});
+$("slowSlider").addEventListener("input", e => {
+  const speed = Number(e.target.value);
+
+  audio.playbackRate = speed;
+
+  if ("preservesPitch" in audio) {
+    audio.preservesPitch = false;
+  }
+
+  if ("webkitPreservesPitch" in audio) {
+    audio.webkitPreservesPitch = false;
+  }
+});
+
+$("reverbSlider").addEventListener("input", e => {
+  if (!setupAudioVolume() || !dryGain || !wetGain) return;
+
+  const amount = Number(e.target.value);
+  const now = audioContext.currentTime;
+
+  dryGain.gain.setTargetAtTime(
+    1 - amount * 0.35,
+    now,
+    0.04
+  );
+
+  wetGain.gain.setTargetAtTime(
+    amount * 0.65,
+    now,
+    0.04
+  );
 });
 $("seek").addEventListener("input", e => {
   if (audio.duration) audio.currentTime = audio.duration * Number(e.target.value) / 100;
