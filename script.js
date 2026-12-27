@@ -547,11 +547,16 @@ $("volume").addEventListener("input", e => {
     audio.volume = volume;
   }
 });
-let playbackSpeed = 1;
+let playbackSpeed = Number($("slowSlider").value);
 
 function applyPlaybackSpeed() {
-  audio.defaultPlaybackRate = playbackSpeed;
-  audio.playbackRate = playbackSpeed;
+  if (Math.abs(audio.defaultPlaybackRate - playbackSpeed) > 0.001) {
+    audio.defaultPlaybackRate = playbackSpeed;
+  }
+
+  if (Math.abs(audio.playbackRate - playbackSpeed) > 0.001) {
+    audio.playbackRate = playbackSpeed;
+  }
 
   if ("preservesPitch" in audio) {
     audio.preservesPitch = false;
@@ -570,6 +575,8 @@ $("slowSlider").addEventListener("input", e => {
 $("slowSlider").addEventListener("change", applyPlaybackSpeed);
 audio.addEventListener("loadedmetadata", applyPlaybackSpeed);
 audio.addEventListener("play", applyPlaybackSpeed);
+audio.addEventListener("playing", applyPlaybackSpeed);
+audio.addEventListener("ratechange", applyPlaybackSpeed);
 
 $("reverbSlider").addEventListener("input", e => {
   if (!setupAudioVolume() || !dryGain || !wetGain) return;
