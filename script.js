@@ -547,10 +547,11 @@ $("volume").addEventListener("input", e => {
     audio.volume = volume;
   }
 });
-$("slowSlider").addEventListener("input", e => {
-  const speed = Number(e.target.value);
+let playbackSpeed = 1;
 
-  audio.playbackRate = speed;
+function applyPlaybackSpeed() {
+  audio.defaultPlaybackRate = playbackSpeed;
+  audio.playbackRate = playbackSpeed;
 
   if ("preservesPitch" in audio) {
     audio.preservesPitch = false;
@@ -559,7 +560,16 @@ $("slowSlider").addEventListener("input", e => {
   if ("webkitPreservesPitch" in audio) {
     audio.webkitPreservesPitch = false;
   }
+}
+
+$("slowSlider").addEventListener("input", e => {
+  playbackSpeed = Number(e.target.value);
+  applyPlaybackSpeed();
 });
+
+$("slowSlider").addEventListener("change", applyPlaybackSpeed);
+audio.addEventListener("loadedmetadata", applyPlaybackSpeed);
+audio.addEventListener("play", applyPlaybackSpeed);
 
 $("reverbSlider").addEventListener("input", e => {
   if (!setupAudioVolume() || !dryGain || !wetGain) return;
