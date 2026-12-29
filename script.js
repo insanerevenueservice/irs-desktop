@@ -1923,6 +1923,114 @@ yeahDawg.addEventListener("click", async () => {
 scheduleYeahDawg();
 
 
+const COLLECTIBLE_STORAGE_KEY = "irs-member-collection-v1";
+const COLLECTIBLE_PENDING_KEY = "irs-member-pending-song-v1";
+const COLLECTIBLE_MODELS = Object.freeze([
+  { id: "jo", name: "Jo", glb: "assets/Jo.glb", usdz: "assets/Jo.usdz" },
+  { id: "kiks", name: "Kiks", glb: "assets/Kiks.glb", usdz: "assets/Kiks.usdz" },
+  { id: "lars", name: "Lars", glb: "assets/Lars.glb", usdz: "assets/Lars.usdz" },
+  { id: "liman", name: "Liman", glb: "assets/Liman.glb", usdz: "assets/Liman.usdz" },
+  { id: "maup", name: "Maup", glb: "assets/Maup.glb", usdz: "assets/Maup.usdz" },
+  { id: "rizz", name: "Rizz", glb: "assets/Rizz.glb", usdz: "assets/Rizz.usdz" },
+  { id: "vinnie-boo", name: "Vinnie Boo", glb: "assets/Vinnie Boo.glb", usdz: "assets/Vinnie Boo.usdz" }
+]);
+
+function getCollectibleCollection() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(COLLECTIBLE_STORAGE_KEY) || "[]");
+    if (!Array.isArray(saved)) return [];
+    const validModels = new Set(COLLECTIBLE_MODELS.map(model => model.id));
+    const songIds = new Set();
+    const modelIds = new Set();
+    return saved.filter(record => {
+      if (
+        !record ||
+        typeof record.songId !== "string" ||
+        !validModels.has(record.collectibleId) ||
+        songIds.has(record.songId) ||
+        modelIds.has(record.collectibleId)
+      ) return false;
+      songIds.add(record.songId);
+      modelIds.add(record.collectibleId);
+      return true;
+    });
+  } catch {
+    return [];
+  }
+}
+
+function awardCollectibleForSong(songId) {
+  if (typeof songId !== "string" || !songId.trim()) {
+    return { status: "invalid-song" };
+  }
+
+  const normalizedSongId = songId.trim();
+  const collection = getCollectibleCollection();
+  const existing = collection.find(record => record.songId === normalizedSongId);
+
+  if (existing) {
+    return {
+      status: "already-collected",
+      record: existing,
+      collectible: COLLECTIBLE_MODELS.find(model => model.id === existing.collectibleId)
+    };
+  }
+
+  const claimedIds = new Set(collection.map(record => record.collectibleId));
+  const available = COLLECTIBLE_MODELS.filter(model => !claimedIds.has(model.id));
+
+  if (!available.length) return { status: "collection-full" };
+
+  const selected = available[Math.floor(Math.random() * available.length)];
+  const record = {
+    songId: normalizedSongId,
+    collectibleId: selected.id,
+    awardedAt: new Date().toISOString()
+  };
+
+  try {
+    localStorage.setItem(
+      COLLECTIBLE_STORAGE_KEY,
+      JSON.stringify([...collection, record])
+    );
+    return { status: "awarded", record, collectible: selected };
+  } catch {
+    return { status: "storage-unavailable" };
+  }
+}
+
+function rememberPendingCollectibleSong(songId) {
+  if (typeof songId !== "string" || !songId.trim()) return false;
+  try {
+    localStorage.setItem(
+      COLLECTIBLE_PENDING_KEY,
+      JSON.stringify({ songId: songId.trim(), createdAt: Date.now() })
+    );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function awardPendingCollectible() {
+  let pending;
+  try {
+    pending = JSON.parse(localStorage.getItem(COLLECTIBLE_PENDING_KEY) || "null");
+  } catch {
+    return { status: "no-pending-purchase" };
+  }
+
+  if (!pending || typeof pending.songId !== "string") {
+    return { status: "no-pending-purchase" };
+  }
+
+  const result = awardCollectibleForSong(pending.songId);
+  if (["awarded", "already-collected", "collection-full"].includes(result.status)) {
+    localStorage.removeItem(COLLECTIBLE_PENDING_KEY);
+  }
+  return result;
+}
+
 const SHOP_CREATE_URL = `${SUPABASE_URL}/functions/v1/shop-create-order`;
 const SHOP_VERIFY_URL = `${SUPABASE_URL}/functions/v1/shop-verify-payment`;
 const SHOP_DOWNLOAD_URL = `${SUPABASE_URL}/functions/v1/shop-download`;
