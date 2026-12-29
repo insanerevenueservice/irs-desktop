@@ -2060,7 +2060,6 @@ const desktopDigitalDownload = !window.matchMedia("(max-width: 650px)").matches;
     shopCatalog?.remove();
     $("shopBackToCatalog")?.remove();
   } else {
-    // On phones, the download is its own always-visible window, not a Shop item.
     $("openDigitalDownload")?.remove();
     shopCatalog?.remove();
     $("shopBackToCatalog")?.remove();
