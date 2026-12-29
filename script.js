@@ -8,9 +8,9 @@ const startMenu = $("startMenu");
 
 
 const SHOW_SHOP_ICON = false;
-if (!window.matchMedia("(max-width: 650px)").matches) {
-  $("openShop").hidden = !SHOW_SHOP_ICON;
-}
+const SHOW_MOBILE_SHOP_ICON = false;
+const isMobileLayout = window.matchMedia("(max-width: 650px)").matches;
+$("openShop").hidden = !(isMobileLayout ? SHOW_MOBILE_SHOP_ICON : SHOW_SHOP_ICON);
 
 
 if (window.matchMedia("(max-width: 650px)").matches) startMenu.hidden = true;
@@ -550,20 +550,17 @@ $("volume").addEventListener("input", e => {
 let playbackSpeed = Number($("slowSlider").value);
 
 function applyPlaybackSpeed() {
-  if (Math.abs(audio.defaultPlaybackRate - playbackSpeed) > 0.001) {
-    audio.defaultPlaybackRate = playbackSpeed;
-  }
-
   if (Math.abs(audio.playbackRate - playbackSpeed) > 0.001) {
     audio.playbackRate = playbackSpeed;
   }
 
+  const preservePitch = window.matchMedia("(max-width: 650px)").matches;
   if ("preservesPitch" in audio) {
-    audio.preservesPitch = false;
+    audio.preservesPitch = preservePitch;
   }
 
   if ("webkitPreservesPitch" in audio) {
-    audio.webkitPreservesPitch = false;
+    audio.webkitPreservesPitch = preservePitch;
   }
 }
 
@@ -576,7 +573,6 @@ $("slowSlider").addEventListener("change", applyPlaybackSpeed);
 audio.addEventListener("loadedmetadata", applyPlaybackSpeed);
 audio.addEventListener("play", applyPlaybackSpeed);
 audio.addEventListener("playing", applyPlaybackSpeed);
-audio.addEventListener("ratechange", applyPlaybackSpeed);
 
 $("reverbSlider").addEventListener("input", e => {
   if (!setupAudioVolume() || !dryGain || !wetGain) return;
