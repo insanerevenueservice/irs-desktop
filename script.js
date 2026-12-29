@@ -2039,6 +2039,8 @@ const SHOP_TURNSTILE_SITE_KEY = "0x4AAAAAAGe8SinjWa8q2CEK";
 let shopTurnstileWidget = null;
 let shopTurnstileToken = "";
 let shopDownloadToken = "";
+let shopCollectibleReward = null;
+const SHOP_COLLECTIBLE_SONG_ID = "irs-digital-audio";
 
 const shopForm = $("shopOrderForm");
 const shopAmount = $("shopAmount");
@@ -2233,6 +2235,7 @@ async function shopDownload(format) {
       throw new Error(data.error || "Download unavailable.");
     }
 
+    shopCollectibleReward = awardCollectibleForSong(SHOP_COLLECTIBLE_SONG_ID);
     window.location.assign(data.download_url);
     shopSetStatus("DOWNLOAD STARTED.");
   } catch (error) {
@@ -2282,6 +2285,7 @@ shopForm.addEventListener("submit", async event => {
       order.payment_status === "pending" &&
       order.checkout_url
     ) {
+      rememberPendingCollectibleSong(SHOP_COLLECTIBLE_SONG_ID);
       shopSetStatus("REDIRECTING TO SUMUP...");
       window.location.assign(order.checkout_url);
       return;
@@ -2325,6 +2329,7 @@ async function shopHandlePaymentReturn() {
 
   try {
     const result = await shopVerifyPayment(orderReference);
+    shopCollectibleReward = awardPendingCollectible();
     shopShowDownloads(result.download_token);
   } catch (error) {
     console.error("SHOP PAYMENT VERIFICATION ERROR:", error);
