@@ -950,6 +950,14 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   flex: 0 0 auto;
 }
 
+#shopArtwork {
+  display: block;
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+  margin: 6px auto;
+}
+
 .shop-body h3 {
   font-size: 18px;
 }
@@ -1262,6 +1270,12 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
 
   .digital-download-widget .shop-body {
     padding: 3px;
+  }
+
+  .digital-download-widget #shopArtwork {
+    width: 36px;
+    height: 36px;
+    margin: 2px auto;
   }
 
   .digital-download-widget .shop-body h3 {
