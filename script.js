@@ -46,6 +46,10 @@ function showWindow(id) {
 
 $("openIE").addEventListener("click", () => showWindow("videoWindow"));
 $("openShop").addEventListener("click", () => showWindow("shopWindow"));
+$("openCollectibles").addEventListener("click", () => {
+  renderCollectiblesInventory();
+  showWindow("collectiblesWindow");
+});
 $("quickIE").addEventListener("click", () => showWindow("videoWindow"));
 $("openPlayer").addEventListener("click", () => showWindow("playerWindow"));
 $("quickPlayer").addEventListener("click", () => showWindow("playerWindow"));
@@ -2026,7 +2030,31 @@ function awardPendingCollectible() {
   }
   return result;
 }
+function renderCollectiblesInventory() {
+  const inventory = $("collectiblesInventory");
+  if (!inventory) return;
 
+  inventory.replaceChildren();
+
+  const collection = getCollectibleCollection();
+
+  if (!collection.length) {
+    inventory.textContent = "Your cabinet is empty. Download music to earn your first collectible!";
+    return;
+  }
+
+  collection.forEach(record => {
+    const model = COLLECTIBLE_MODELS.find(item => item.id === record.collectibleId);
+    if (!model) return;
+
+    const item = document.createElement("button");
+    item.type = "button";
+    item.textContent = model.name;
+    item.addEventListener("click", () => openCollectibleModel(model));
+
+    inventory.appendChild(item);
+  });
+}
 const SHOP_CREATE_URL = `${SUPABASE_URL}/functions/v1/shop-create-order`;
 const SHOP_VERIFY_URL = `${SUPABASE_URL}/functions/v1/shop-verify-payment`;
 const SHOP_DOWNLOAD_URL = `${SUPABASE_URL}/functions/v1/shop-download`;
