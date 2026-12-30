@@ -396,6 +396,20 @@
   <div class="collectibles-body">
     <img class="collectibles-cabinet" src="assets/Cabinet.png" alt="Member collectible cabinet">
     <div class="collectibles-inventory" id="collectiblesInventory"></div>
+    <div class="collectible-viewer-panel" id="collectibleViewer" hidden>
+  <h3 id="collectibleViewerTitle">Collectible</h3>
+  <model-viewer
+    id="collectibleModelViewer"
+    camera-controls
+    shadow-intensity="1"
+    exposure="1"
+    interaction-prompt="none"
+  ></model-viewer>
+  <div class="collectible-downloads">
+    <a id="downloadCollectibleGlb" download>Download GLB</a>
+    <a id="downloadCollectibleUsdz" download>Download USDZ</a>
+  </div>
+</div>
   </div>
 </section>
 
@@ -409,5 +423,6 @@
 </footer>
 </main>
 <script src="script.js"></script>
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
 </body>
 </html>
