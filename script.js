@@ -2055,6 +2055,42 @@ function renderCollectiblesInventory() {
     inventory.appendChild(item);
   });
 }
+let collectibleRewardTimer = null;
+
+function playCollectibleReward(model) {
+  const reward = $("collectibleReward");
+  const viewer = $("collectibleRewardModel");
+  const timer = $("collectibleRewardTimer");
+  const message = $("collectibleRewardMessage");
+
+  if (!reward || !viewer || !timer || !message) return;
+
+  clearInterval(collectibleRewardTimer);
+
+  message.textContent = model.name + " — YOUR MEMBER COLLECTIBLE";
+  viewer.src = model.glb;
+  viewer.setAttribute("ios-src", model.usdz);
+  reward.hidden = false;
+  reward.classList.remove("shrinking");
+
+  let seconds = 10;
+  timer.textContent = seconds;
+
+  collectibleRewardTimer = setInterval(() => {
+    seconds -= 1;
+    timer.textContent = seconds;
+
+    if (seconds <= 0) {
+      clearInterval(collectibleRewardTimer);
+      reward.classList.add("shrinking");
+
+      setTimeout(() => {
+        reward.hidden = true;
+        reward.classList.remove("shrinking");
+      }, 850);
+    }
+  }, 1000);
+}
 function openCollectibleModel(model) {
   const viewer = $("collectibleModelViewer");
   const panel = $("collectibleViewer");
