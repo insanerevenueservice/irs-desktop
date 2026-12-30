@@ -2055,6 +2055,28 @@ function renderCollectiblesInventory() {
     inventory.appendChild(item);
   });
 }
+function openCollectibleModel(model) {
+  const viewer = $("collectibleModelViewer");
+  const panel = $("collectibleViewer");
+  const title = $("collectibleViewerTitle");
+  const glbLink = $("downloadCollectibleGlb");
+  const usdzLink = $("downloadCollectibleUsdz");
+
+  if (!viewer || !panel || !title || !glbLink || !usdzLink) return;
+
+  title.textContent = model.name;
+  viewer.src = model.glb;
+  viewer.setAttribute("ios-src", model.usdz);
+
+  glbLink.href = model.glb;
+  glbLink.download = model.name + ".glb";
+
+  usdzLink.href = model.usdz;
+  usdzLink.download = model.name + ".usdz";
+
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
 const SHOP_CREATE_URL = `${SUPABASE_URL}/functions/v1/shop-create-order`;
 const SHOP_VERIFY_URL = `${SUPABASE_URL}/functions/v1/shop-verify-payment`;
 const SHOP_DOWNLOAD_URL = `${SUPABASE_URL}/functions/v1/shop-download`;
