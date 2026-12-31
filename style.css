@@ -77,8 +77,9 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
 }
 
 .collectibles-shortcut {
-  left: 17%;
-  top: 20%;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
 }
 
 .recycle-shortcut {
@@ -1433,7 +1434,8 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   display: block;
   width: 100%;
   height: 100%;
-  background: transparent;
+  background: transparent !important;
+  background-color: transparent !important;
   --poster-color: transparent;
   pointer-events: none;
 }
