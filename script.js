@@ -2057,6 +2057,9 @@ function renderCollectiblesInventory() {
 }
 let collectibleRewardTimer = null;
 
+let collectibleFlashTimer = null;
+let collectibleRewardTimer = null;
+
 function playCollectibleReward(model) {
   const reward = $("collectibleReward");
   const viewer = $("collectibleRewardModel");
@@ -2065,31 +2068,49 @@ function playCollectibleReward(model) {
 
   if (!reward || !viewer || !timer || !message) return;
 
+  clearInterval(collectibleFlashTimer);
   clearInterval(collectibleRewardTimer);
 
-  message.textContent = model.name + " — YOUR MEMBER COLLECTIBLE";
-  viewer.src = model.glb;
-  viewer.setAttribute("ios-src", model.usdz);
   reward.hidden = false;
   reward.classList.remove("shrinking");
+  message.textContent = "SELECTING YOUR MEMBER COLLECTIBLE...";
+  timer.textContent = "";
 
-  let seconds = 10;
-  timer.textContent = seconds;
+  let flashIndex = 0;
 
-  collectibleRewardTimer = setInterval(() => {
-    seconds -= 1;
-    timer.textContent = seconds;
+  collectibleFlashTimer = setInterval(() => {
+    const flashingModel = COLLECTIBLE_MODELS[flashIndex];
+    viewer.src = flashingModel.glb;
+    viewer.setAttribute("ios-src", flashingModel.usdz);
 
-    if (seconds <= 0) {
-      clearInterval(collectibleRewardTimer);
-      reward.classList.add("shrinking");
+    flashIndex += 1;
 
-      setTimeout(() => {
-        reward.hidden = true;
-        reward.classList.remove("shrinking");
-      }, 850);
+    if (flashIndex >= COLLECTIBLE_MODELS.length) {
+      clearInterval(collectibleFlashTimer);
+
+      viewer.src = model.glb;
+      viewer.setAttribute("ios-src", model.usdz);
+      message.textContent = model.name + " — YOUR MEMBER COLLECTIBLE!";
+
+      let seconds = 10;
+      timer.textContent = seconds;
+
+      collectibleRewardTimer = setInterval(() => {
+        seconds -= 1;
+        timer.textContent = seconds;
+
+        if (seconds <= 0) {
+          clearInterval(collectibleRewardTimer);
+          reward.classList.add("shrinking");
+
+          setTimeout(() => {
+            reward.hidden = true;
+            reward.classList.remove("shrinking");
+          }, 850);
+        }
+      }, 1000);
     }
-  }, 1000);
+  }, 180);
 }
 function openCollectibleModel(model) {
   const viewer = $("collectibleModelViewer");
@@ -2317,9 +2338,16 @@ async function shopDownload(format) {
       throw new Error(data.error || "Download unavailable.");
     }
 
-    shopCollectibleReward = awardCollectibleForSong(SHOP_COLLECTIBLE_SONG_ID);
-    window.location.assign(data.download_url);
-    shopSetStatus("DOWNLOAD STARTED.");
+shopCollectibleReward = awardCollectibleForSong(SHOP_COLLECTIBLE_SONG_ID);
+
+if (shopCollectibleReward.status === "awarded") {
+  playCollectibleReward(shopCollectibleReward.collectible);
+  shopSetStatus("YOUR COLLECTIBLE IS READY! DOWNLOAD STARTS IN 10 SECONDS.");
+  setTimeout(() => window.location.assign(data.download_url), 10000);
+} else {
+  window.location.assign(data.download_url);
+  shopSetStatus("DOWNLOAD STARTED.");
+}
   } catch (error) {
     console.error("SHOP DOWNLOAD ERROR:", error);
     shopSetStatus(error.message || "DOWNLOAD FAILED.");
@@ -2413,6 +2441,10 @@ async function shopHandlePaymentReturn() {
     const result = await shopVerifyPayment(orderReference);
     shopCollectibleReward = awardPendingCollectible();
     shopShowDownloads(result.download_token);
+
+    if (shopCollectibleReward.status === "awarded") {
+      playCollectibleReward(shopCollectibleReward.collectible);
+    }
   } catch (error) {
     console.error("SHOP PAYMENT VERIFICATION ERROR:", error);
     shopSetStatus(
