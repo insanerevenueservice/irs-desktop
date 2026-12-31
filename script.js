@@ -2049,24 +2049,34 @@ function renderCollectiblesInventory() {
 
     const item = document.createElement("button");
     item.type = "button";
-    item.textContent = model.name;
+
+    const icon = document.createElement("img");
+    icon.src = "assets/collectible.png";
+    icon.alt = "";
+
+    const name = document.createElement("span");
+    name.textContent = model.name;
+
+    item.append(icon, name);
     item.addEventListener("click", () => openCollectibleModel(model));
 
     inventory.appendChild(item);
   });
 }
-let collectibleRewardTimer = null;
 
 let collectibleFlashTimer = null;
 let collectibleRewardTimer = null;
 
-function playCollectibleReward(model) {
+function playCollectibleReward(model, onComplete = null) {
   const reward = $("collectibleReward");
   const viewer = $("collectibleRewardModel");
   const timer = $("collectibleRewardTimer");
   const message = $("collectibleRewardMessage");
 
-  if (!reward || !viewer || !timer || !message) return;
+  if (!reward || !viewer || !timer || !message) {
+    if (typeof onComplete === "function") onComplete();
+    return;
+  }
 
   clearInterval(collectibleFlashTimer);
   clearInterval(collectibleRewardTimer);
@@ -2080,6 +2090,7 @@ function playCollectibleReward(model) {
 
   collectibleFlashTimer = setInterval(() => {
     const flashingModel = COLLECTIBLE_MODELS[flashIndex];
+
     viewer.src = flashingModel.glb;
     viewer.setAttribute("ios-src", flashingModel.usdz);
 
@@ -2106,12 +2117,17 @@ function playCollectibleReward(model) {
           setTimeout(() => {
             reward.hidden = true;
             reward.classList.remove("shrinking");
+
+            if (typeof onComplete === "function") {
+              onComplete();
+            }
           }, 850);
         }
       }, 1000);
     }
   }, 180);
 }
+
 function openCollectibleModel(model) {
   const viewer = $("collectibleModelViewer");
   const panel = $("collectibleViewer");
@@ -2134,6 +2150,7 @@ function openCollectibleModel(model) {
   panel.hidden = false;
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+
 const SHOP_CREATE_URL = `${SUPABASE_URL}/functions/v1/shop-create-order`;
 const SHOP_VERIFY_URL = `${SUPABASE_URL}/functions/v1/shop-verify-payment`;
 const SHOP_DOWNLOAD_URL = `${SUPABASE_URL}/functions/v1/shop-download`;
@@ -2340,14 +2357,16 @@ async function shopDownload(format) {
 
 shopCollectibleReward = awardCollectibleForSong(SHOP_COLLECTIBLE_SONG_ID);
 
-if (shopCollectibleReward.status === "awarded") {
-  playCollectibleReward(shopCollectibleReward.collectible);
-  shopSetStatus("YOUR COLLECTIBLE IS READY! DOWNLOAD STARTS IN 10 SECONDS.");
-  setTimeout(() => window.location.assign(data.download_url), 10000);
-} else {
-  window.location.assign(data.download_url);
-  shopSetStatus("DOWNLOAD STARTED.");
-}
+    if (shopCollectibleReward.status === "awarded") {
+      shopSetStatus("YOUR COLLECTIBLE IS READY!");
+      playCollectibleReward(
+        shopCollectibleReward.collectible,
+        () => window.location.assign(data.download_url)
+      );
+    } else {
+      window.location.assign(data.download_url);
+      shopSetStatus("DOWNLOAD STARTED.");
+    }
   } catch (error) {
     console.error("SHOP DOWNLOAD ERROR:", error);
     shopSetStatus(error.message || "DOWNLOAD FAILED.");
