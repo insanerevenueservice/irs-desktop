@@ -389,42 +389,43 @@
 </section>
   
   <section class="window collectibles-window" id="collectiblesWindow" hidden>
-  <header class="window-title">
-    <span>COLLECTIBLES — MEMBER CABINET</span>
-    <button class="close" data-close="collectiblesWindow" type="button" aria-label="Close Collectibles">×</button>
-  </header>
-  <div class="collectibles-body">
-    <img class="collectibles-cabinet" src="assets/Cabinet.png" alt="Member collectible cabinet">
-    <div class="collectibles-inventory" id="collectiblesInventory"></div>
-    <div class="collectible-viewer-panel" id="collectibleViewer" hidden>
-  <h3 id="collectibleViewerTitle">Collectible</h3>
-  <model-viewer
-    id="collectibleModelViewer"
-    camera-controls
-    shadow-intensity="1"
-    exposure="1"
-    interaction-prompt="none"
-  ></model-viewer>
-  <div class="collectible-downloads">
-    <a id="downloadCollectibleGlb" download>Download GLB</a>
-    <a id="downloadCollectibleUsdz" download>Download USDZ</a>
+    <header class="window-title">
+      <span>COLLECTIBLES — MEMBER CABINET</span>
+      <button class="close" data-close="collectiblesWindow" type="button" aria-label="Close Collectibles">×</button>
+    </header>
+    <div class="collectibles-body">
+      <img class="collectibles-cabinet" src="assets/Cabinet.png" alt="Member collectible cabinet">
+      <div class="collectibles-inventory" id="collectiblesInventory"></div>
+      <div class="collectible-viewer-panel" id="collectibleViewer" hidden>
+        <h3 id="collectibleViewerTitle">Collectible</h3>
+        <model-viewer
+          id="collectibleModelViewer"
+          camera-controls
+          shadow-intensity="1"
+          exposure="1"
+          interaction-prompt="none"
+        ></model-viewer>
+        <div class="collectible-downloads">
+          <a id="downloadCollectibleGlb" download>Download GLB</a>
+          <a id="downloadCollectibleUsdz" download>Download USDZ</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="collectible-reward" id="collectibleReward" hidden>
+    <div class="collectible-reward-content" id="collectibleRewardContent">
+      <p id="collectibleRewardMessage">YOUR MEMBER COLLECTIBLE</p>
+      <model-viewer
+        id="collectibleRewardModel"
+        camera-controls
+        shadow-intensity="1"
+        exposure="1"
+        interaction-prompt="none"
+      ></model-viewer>
+      <p id="collectibleRewardTimer">10</p>
+    </div>
   </div>
-      <div class="collectible-reward" id="collectibleReward" hidden>
-  <div class="collectible-reward-content" id="collectibleRewardContent">
-    <p id="collectibleRewardMessage">YOUR MEMBER COLLECTIBLE</p>
-    <model-viewer
-      id="collectibleRewardModel"
-      camera-controls
-      shadow-intensity="1"
-      exposure="1"
-      interaction-prompt="none"
-    ></model-viewer>
-    <p id="collectibleRewardTimer">10</p>
-  </div>
-</div>
-</div>
-  </div>
-</section>
 
 <footer class="taskbar" id="taskbar">
   <button id="startButton" class="start-button"><span class="windows-flag"><i></i><i></i><i></i><i></i></span>Start</button>
