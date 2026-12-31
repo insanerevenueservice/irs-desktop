@@ -2194,12 +2194,7 @@ function openCollectibleModel(model) {
   panel.hidden = false;
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
-function updateCollectiblesShortcut() {
-  const shortcut = $("openCollectibles");
-  if (!shortcut) return;
 
-  shortcut.hidden = getCollectibleCollection().length === 0;
-}
 
 updateCollectiblesShortcut();
 
