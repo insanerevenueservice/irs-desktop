@@ -1993,11 +1993,14 @@ function awardCollectibleForSong(songId) {
   };
 
   try {
-    localStorage.setItem(
-      COLLECTIBLE_STORAGE_KEY,
-      JSON.stringify([...collection, record])
-    );
-    return { status: "awarded", record, collectible: selected };
+localStorage.setItem(
+  COLLECTIBLE_STORAGE_KEY,
+  JSON.stringify([...collection, record])
+);
+
+updateCollectiblesShortcut();
+
+return { status: "awarded", record, collectible: selected };
   } catch {
     return { status: "storage-unavailable" };
   }
@@ -2163,7 +2166,12 @@ function playCollectibleReward(model, onComplete = null) {
   rollCount = 1;
   collectibleFlashTimer = setTimeout(showNextCollectible, initialDelay);
 }
+function updateCollectiblesShortcut() {
+  const shortcut = $("openCollectibles");
+  if (!shortcut) return;
 
+  shortcut.hidden = getCollectibleCollection().length === 0;
+}
 function openCollectibleModel(model) {
   const viewer = $("collectibleModelViewer");
   const panel = $("collectibleViewer");
@@ -2186,6 +2194,14 @@ function openCollectibleModel(model) {
   panel.hidden = false;
   panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
+function updateCollectiblesShortcut() {
+  const shortcut = $("openCollectibles");
+  if (!shortcut) return;
+
+  shortcut.hidden = getCollectibleCollection().length === 0;
+}
+
+updateCollectiblesShortcut();
 
 const SHOP_CREATE_URL = `${SUPABASE_URL}/functions/v1/shop-create-order`;
 const SHOP_VERIFY_URL = `${SUPABASE_URL}/functions/v1/shop-verify-payment`;
