@@ -2078,7 +2078,7 @@ function playCollectibleReward(model, onComplete = null) {
     return;
   }
 
-  clearInterval(collectibleFlashTimer);
+  clearTimeout(collectibleFlashTimer);
   clearInterval(collectibleRewardTimer);
 
   reward.hidden = false;
@@ -2086,19 +2086,30 @@ function playCollectibleReward(model, onComplete = null) {
   message.textContent = "SELECTING YOUR MEMBER COLLECTIBLE...";
   timer.textContent = "";
 
-  let flashIndex = 0;
+  const selectedIndex = COLLECTIBLE_MODELS.findIndex(item => item.id === model.id);
+  if (selectedIndex < 0) {
+    if (typeof onComplete === "function") onComplete();
+    reward.hidden = true;
+    return;
+  }
 
-  collectibleFlashTimer = setInterval(() => {
+  let flashIndex = Math.floor(Math.random() * COLLECTIBLE_MODELS.length);
+  let rollCount = 0;
+  const totalRolls = COLLECTIBLE_MODELS.length * 3 + selectedIndex - flashIndex + COLLECTIBLE_MODELS.length;
+  const minimumDelay = 45;
+  const maximumDelay = 620;
+  const initialDelay = 45;
+  const easingPower = 2.8;
+
+  const showNextCollectible = () => {
     const flashingModel = COLLECTIBLE_MODELS[flashIndex];
-
     viewer.src = flashingModel.glb;
     viewer.setAttribute("ios-src", flashingModel.usdz);
 
-    flashIndex += 1;
+    flashIndex = (flashIndex + 1) % COLLECTIBLE_MODELS.length;
+    rollCount += 1;
 
-    if (flashIndex >= COLLECTIBLE_MODELS.length) {
-      clearInterval(collectibleFlashTimer);
-
+    if (rollCount >= totalRolls) {
       viewer.src = model.glb;
       viewer.setAttribute("ios-src", model.usdz);
       message.textContent = model.name + " — YOUR MEMBER COLLECTIBLE!";
@@ -2124,8 +2135,21 @@ function playCollectibleReward(model, onComplete = null) {
           }, 850);
         }
       }, 1000);
+      return;
     }
-  }, 180);
+
+    const progress = rollCount / totalRolls;
+    const easedProgress = Math.pow(progress, easingPower);
+    const delay = initialDelay + (maximumDelay - initialDelay) * easedProgress;
+
+    collectibleFlashTimer = setTimeout(showNextCollectible, Math.max(minimumDelay, delay));
+  };
+
+  viewer.src = COLLECTIBLE_MODELS[flashIndex].glb;
+  viewer.setAttribute("ios-src", COLLECTIBLE_MODELS[flashIndex].usdz);
+  flashIndex = (flashIndex + 1) % COLLECTIBLE_MODELS.length;
+  rollCount = 1;
+  collectibleFlashTimer = setTimeout(showNextCollectible, initialDelay);
 }
 
 function openCollectibleModel(model) {
