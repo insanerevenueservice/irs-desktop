@@ -1935,6 +1935,10 @@ const COLLECTIBLE_MODELS = Object.freeze([
   { id: "vinnie-boo", name: "Vinnie Boo", glb: "assets/Vinnie Boo.glb", usdz: "assets/Vinnie Boo.usdz" }
 ]);
 
+COLLECTIBLE_MODELS.forEach(({ glb }) => {
+  fetch(glb, { cache: "force-cache" }).catch(() => {});
+});
+
 function getCollectibleCollection() {
   try {
     const saved = JSON.parse(localStorage.getItem(COLLECTIBLE_STORAGE_KEY) || "[]");
@@ -2095,7 +2099,7 @@ function playCollectibleReward(model, onComplete = null) {
 
   let flashIndex = Math.floor(Math.random() * COLLECTIBLE_MODELS.length);
   let rollCount = 0;
-  const totalRolls = COLLECTIBLE_MODELS.length * 3 + ((selectedIndex - flashIndex + COLLECTIBLE_MODELS.length) % COLLECTIBLE_MODELS.length) + 1;
+  const totalRolls = COLLECTIBLE_MODELS.length * 3 + ((selectedIndex - flashIndex + COLLECTIBLE_MODELS.length) % COLLECTIBLE_MODELS.length);
   const minimumDelay = 45;
   const maximumDelay = 620;
   const initialDelay = 45;
@@ -2110,31 +2114,39 @@ function playCollectibleReward(model, onComplete = null) {
     rollCount += 1;
 
     if (rollCount >= totalRolls) {
-      viewer.src = model.glb;
-      viewer.setAttribute("ios-src", model.usdz);
       message.textContent = model.name + " — YOUR MEMBER COLLECTIBLE!";
 
-      let seconds = 10;
-      timer.textContent = seconds;
+      const startRewardCountdown = () => {
+        viewer.removeEventListener("load", startRewardCountdown);
+        viewer.removeEventListener("error", startRewardCountdown);
 
-      collectibleRewardTimer = setInterval(() => {
-        seconds -= 1;
+        let seconds = 10;
         timer.textContent = seconds;
 
-        if (seconds <= 0) {
-          clearInterval(collectibleRewardTimer);
-          reward.classList.add("shrinking");
+        collectibleRewardTimer = setInterval(() => {
+          seconds -= 1;
+          timer.textContent = seconds;
 
-          setTimeout(() => {
-            reward.hidden = true;
-            reward.classList.remove("shrinking");
+          if (seconds <= 0) {
+            clearInterval(collectibleRewardTimer);
+            reward.classList.add("shrinking");
 
-            if (typeof onComplete === "function") {
-              onComplete();
-            }
-          }, 850);
-        }
-      }, 1000);
+            setTimeout(() => {
+              reward.hidden = true;
+              reward.classList.remove("shrinking");
+
+              if (typeof onComplete === "function") {
+                onComplete();
+              }
+            }, 850);
+          }
+        }, 1000);
+      };
+
+      viewer.addEventListener("load", startRewardCountdown, { once: true });
+      viewer.addEventListener("error", startRewardCountdown, { once: true });
+      viewer.src = model.glb;
+      viewer.setAttribute("ios-src", model.usdz);
       return;
     }
 
