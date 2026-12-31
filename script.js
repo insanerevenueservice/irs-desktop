@@ -48,7 +48,11 @@ $("openIE").addEventListener("click", () => showWindow("videoWindow"));
 $("openShop").addEventListener("click", () => showWindow("shopWindow"));
 $("openCollectibles").addEventListener("click", () => {
   renderCollectiblesInventory();
+  $("collectibleViewer").hidden = true;
   showWindow("collectiblesWindow");
+});
+$("closeCollectibleViewer").addEventListener("click", () => {
+  $("collectibleViewer").hidden = true;
 });
 $("quickIE").addEventListener("click", () => showWindow("videoWindow"));
 $("openPlayer").addEventListener("click", () => showWindow("playerWindow"));
@@ -2043,30 +2047,24 @@ function renderCollectiblesInventory() {
 
   inventory.replaceChildren();
 
-  const collection = getCollectibleCollection();
-
-  if (!collection.length) {
-    inventory.textContent = "Your cabinet is empty. Download music to earn your first collectible!";
-    return;
-  }
-
-  collection.forEach(record => {
+  getCollectibleCollection().forEach(record => {
     const model = COLLECTIBLE_MODELS.find(item => item.id === record.collectibleId);
     if (!model) return;
 
     const item = document.createElement("button");
     item.type = "button";
+    item.setAttribute("aria-label", "View " + model.name);
 
-    const icon = document.createElement("img");
-    icon.src = "assets/collectible.png";
-    icon.alt = "";
+    const figure = document.createElement("model-viewer");
+    figure.src = model.glb;
+    figure.setAttribute("camera-controls", "");
+    figure.setAttribute("interaction-prompt", "none");
+    figure.setAttribute("shadow-intensity", "1");
+    figure.setAttribute("exposure", "1");
+    figure.setAttribute("alt", model.name);
 
-    const name = document.createElement("span");
-    name.textContent = model.name;
-
-    item.append(icon, name);
+    item.appendChild(figure);
     item.addEventListener("click", () => openCollectibleModel(model));
-
     inventory.appendChild(item);
   });
 }
@@ -2192,7 +2190,6 @@ function openCollectibleModel(model) {
   usdzLink.download = model.name + ".usdz";
 
   panel.hidden = false;
-  panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
 }
 
 
