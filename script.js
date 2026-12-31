@@ -2089,7 +2089,7 @@ function playCollectibleReward(model, onComplete = null) {
 
   reward.hidden = false;
   reward.classList.remove("shrinking");
-  message.textContent = "SELECTING YOUR MEMBER COLLECTIBLE...";
+  message.textContent = "SELECTING YOUR IRS MEMBER COLLECTIBLE...";
   timer.textContent = "";
 
   const selectedIndex = COLLECTIBLE_MODELS.findIndex(item => item.id === model.id);
@@ -2116,7 +2116,7 @@ function playCollectibleReward(model, onComplete = null) {
     rollCount += 1;
 
     if (rollCount >= totalRolls) {
-      message.textContent = model.name + " — YOUR MEMBER COLLECTIBLE!";
+      message.textContent = model.name + " — YOUR IRS MEMBER COLLECTIBLE! drag to spin!";
 
       const startRewardCountdown = () => {
         viewer.removeEventListener("load", startRewardCountdown);
