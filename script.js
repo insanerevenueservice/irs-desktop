@@ -2061,6 +2061,7 @@ function renderCollectiblesInventory() {
     figure.setAttribute("interaction-prompt", "none");
     figure.setAttribute("shadow-intensity", "1");
     figure.setAttribute("exposure", "1");
+    figure.setAttribute("scale", "2 2 2");
     figure.setAttribute("alt", model.name);
 
     item.appendChild(figure);
