@@ -76,6 +76,11 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   top: 58%;
 }
 
+.collectibles-shortcut {
+  left: 17%;
+  top: 20%;
+}
+
 .recycle-shortcut {
   left: 17%;
   top: 77%;
