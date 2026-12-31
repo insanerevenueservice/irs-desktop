@@ -2095,7 +2095,7 @@ function playCollectibleReward(model, onComplete = null) {
 
   let flashIndex = Math.floor(Math.random() * COLLECTIBLE_MODELS.length);
   let rollCount = 0;
-  const totalRolls = COLLECTIBLE_MODELS.length * 3 + selectedIndex - flashIndex + COLLECTIBLE_MODELS.length;
+  const totalRolls = COLLECTIBLE_MODELS.length * 3 + ((selectedIndex - flashIndex + COLLECTIBLE_MODELS.length) % COLLECTIBLE_MODELS.length) + 1;
   const minimumDelay = 45;
   const maximumDelay = 620;
   const initialDelay = 45;
