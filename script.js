@@ -647,11 +647,24 @@ function getInitialUnsubscribeCount(seconds) {
   return total;
 }
 
+function setIrsTickerValues(selector, value) {
+  document.querySelectorAll(selector).forEach(display => {
+    display.textContent = value;
+  });
+}
+
+function getInitialUnsubscribeCount(seconds) {
+  let seed = 20270101;
+  let total = 0;
+  for (let second = 0; second < seconds; second += 1) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    total += 2 + (seed % 4);
+  }
+  return total;
+}
+
 function startIrsTickerCounters() {
-  const unsubscribeDisplay = $("irsSpotifyUnsubscribes");
-  const uploadsDisplay = $("irsAiUploads");
-  const claimsDisplay = $("irsFalseClaims");
-  if (!unsubscribeDisplay || !uploadsDisplay || !claimsDisplay) return;
+  if (!document.querySelector(".ticker-unsubscribes")) return;
 
   const startTime = Date.UTC(2027, 0, 1);
   const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
@@ -661,21 +674,19 @@ function startIrsTickerCounters() {
   const updateCounters = () => {
     const elapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
     unsubscribeCount += Math.floor(Math.random() * 4) + 2;
-    unsubscribeDisplay.textContent = numberFormat.format(unsubscribeCount);
-    uploadsDisplay.textContent = numberFormat.format(elapsed);
-    claimsDisplay.textContent = numberFormat.format(Math.floor(elapsed / 60) * 2);
+    setIrsTickerValues(".ticker-unsubscribes", numberFormat.format(unsubscribeCount));
+    setIrsTickerValues(".ticker-ai-uploads", numberFormat.format(elapsed));
+    setIrsTickerValues(".ticker-false-claims", numberFormat.format(Math.floor(elapsed / 60) * 2));
   };
 
-  unsubscribeDisplay.textContent = numberFormat.format(unsubscribeCount);
-  uploadsDisplay.textContent = numberFormat.format(elapsedSeconds);
-  claimsDisplay.textContent = numberFormat.format(Math.floor(elapsedSeconds / 60) * 2);
+  setIrsTickerValues(".ticker-unsubscribes", numberFormat.format(unsubscribeCount));
+  setIrsTickerValues(".ticker-ai-uploads", numberFormat.format(elapsedSeconds));
+  setIrsTickerValues(".ticker-false-claims", numberFormat.format(Math.floor(elapsedSeconds / 60) * 2));
   window.setInterval(updateCounters, 1000);
 }
 
 async function updateIrsDownloadSalesTicker() {
-  const earningsDisplay = $("irsDownloadEarnings");
-  const streamsDisplay = $("irsSpotifyStreams");
-  if (!earningsDisplay || !streamsDisplay) return;
+  if (!document.querySelector(".ticker-earnings")) return;
 
   try {
     const response = await fetch(DOWNLOAD_SALES_STATS_URL, {
@@ -689,23 +700,24 @@ async function updateIrsDownloadSalesTicker() {
     if (!Number.isFinite(earnings) || earnings < 0 || !Number.isFinite(streams) || streams < 0) {
       throw new Error("Invalid download sales data");
     }
-    earningsDisplay.textContent = new Intl.NumberFormat("en-IE", {
+    setIrsTickerValues(".ticker-earnings", new Intl.NumberFormat("en-IE", {
       style: "currency",
       currency: "EUR"
-    }).format(earnings);
-    streamsDisplay.textContent = new Intl.NumberFormat("en-US").format(streams);
+    }).format(earnings));
+    setIrsTickerValues(".ticker-streams", new Intl.NumberFormat("en-US").format(streams));
   } catch {
-    if (earningsDisplay.textContent === "LOADING") earningsDisplay.textContent = "UNAVAILABLE";
-    if (streamsDisplay.textContent === "LOADING") streamsDisplay.textContent = "UNAVAILABLE";
+    document.querySelectorAll(".ticker-earnings").forEach(display => {
+      if (display.textContent === "LOADING") display.textContent = "UNAVAILABLE";
+    });
+    document.querySelectorAll(".ticker-streams").forEach(display => {
+      if (display.textContent === "LOADING") display.textContent = "UNAVAILABLE";
+    });
   }
 }
 
 startIrsTickerCounters();
 updateIrsDownloadSalesTicker();
 window.setInterval(updateIrsDownloadSalesTicker, 30000);
-const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
-const MORE_LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_more_leaderboard`;
-
 document.addEventListener("click", event => {
   const target = event.target instanceof Element ? event.target : null;
   const element = target?.closest(
