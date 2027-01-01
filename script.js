@@ -634,6 +634,75 @@ const SUPABASE_URL = "https://wyygbaxkwqjuloywnxns.supabase.co";
 const SUPABASE_KEY = "sb_publishable_8iKzf4qBwlOCemlWt3H7uA_ucIFxN0Y";
 const CLICK_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-click`;
 const VISIT_ANALYTICS_URL = "https://irs-visit-analytics.liam-593.workers.dev/";
+
+const DOWNLOAD_SALES_STATS_URL = `${SUPABASE_URL}/functions/v1/download-sales-stats`;
+
+function getInitialUnsubscribeCount(seconds) {
+  let seed = 20270101;
+  let total = 0;
+  for (let second = 0; second < seconds; second += 1) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    total += 2 + (seed % 4);
+  }
+  return total;
+}
+
+function startIrsTickerCounters() {
+  const unsubscribeDisplay = $("irsSpotifyUnsubscribes");
+  const uploadsDisplay = $("irsAiUploads");
+  const claimsDisplay = $("irsFalseClaims");
+  if (!unsubscribeDisplay || !uploadsDisplay || !claimsDisplay) return;
+
+  const startTime = Date.UTC(2027, 0, 1);
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+  let unsubscribeCount = getInitialUnsubscribeCount(elapsedSeconds);
+  const numberFormat = new Intl.NumberFormat("en-US");
+
+  const updateCounters = () => {
+    const elapsed = Math.max(0, Math.floor((Date.now() - startTime) / 1000));
+    unsubscribeCount += Math.floor(Math.random() * 4) + 2;
+    unsubscribeDisplay.textContent = numberFormat.format(unsubscribeCount);
+    uploadsDisplay.textContent = numberFormat.format(elapsed);
+    claimsDisplay.textContent = numberFormat.format(Math.floor(elapsed / 60) * 2);
+  };
+
+  unsubscribeDisplay.textContent = numberFormat.format(unsubscribeCount);
+  uploadsDisplay.textContent = numberFormat.format(elapsedSeconds);
+  claimsDisplay.textContent = numberFormat.format(Math.floor(elapsedSeconds / 60) * 2);
+  window.setInterval(updateCounters, 1000);
+}
+
+async function updateIrsDownloadSalesTicker() {
+  const earningsDisplay = $("irsDownloadEarnings");
+  const streamsDisplay = $("irsSpotifyStreams");
+  if (!earningsDisplay || !streamsDisplay) return;
+
+  try {
+    const response = await fetch(DOWNLOAD_SALES_STATS_URL, {
+      method: "GET",
+      cache: "no-store"
+    });
+    if (!response.ok) throw new Error("Download sales unavailable");
+    const data = await response.json();
+    const earnings = Number(data.download_earnings_eur);
+    const streams = Number(data.spotify_stream_equivalent);
+    if (!Number.isFinite(earnings) || earnings < 0 || !Number.isFinite(streams) || streams < 0) {
+      throw new Error("Invalid download sales data");
+    }
+    earningsDisplay.textContent = new Intl.NumberFormat("en-IE", {
+      style: "currency",
+      currency: "EUR"
+    }).format(earnings);
+    streamsDisplay.textContent = new Intl.NumberFormat("en-US").format(streams);
+  } catch {
+    if (earningsDisplay.textContent === "LOADING") earningsDisplay.textContent = "UNAVAILABLE";
+    if (streamsDisplay.textContent === "LOADING") streamsDisplay.textContent = "UNAVAILABLE";
+  }
+}
+
+startIrsTickerCounters();
+updateIrsDownloadSalesTicker();
+window.setInterval(updateIrsDownloadSalesTicker, 30000);
 const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
 const MORE_LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_more_leaderboard`;
 
