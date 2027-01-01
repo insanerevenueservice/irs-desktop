@@ -871,6 +871,58 @@ input[type=range]{accent-color:#7d913e;width:100%;height:12px}.transport{display
   z-index: 6;
 }
 
+.digital-download-widget .irs-stock-ticker {
+  height: 42px;
+  padding: 0;
+  justify-content: flex-start;
+  overflow: hidden;
+  background: #020602;
+  color: #39ff14;
+  border: 1px solid #254b25;
+  box-shadow: inset 0 0 9px #0b260b;
+  font: bold 10px "Courier New", monospace;
+  letter-spacing: 0.8px;
+  text-shadow: 0 0 4px #39ff14, 0 0 8px #168b16;
+}
+
+.irs-ticker-viewport {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.irs-ticker-track {
+  display: flex;
+  width: max-content;
+  animation: irs-ticker-scroll 48s linear infinite;
+}
+
+.irs-ticker-content {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 30px;
+  padding-right: 30px;
+}
+
+.irs-ticker-content span {
+  flex: 0 0 auto;
+}
+
+.irs-ticker-content strong {
+  color: #a4ff91;
+  font-weight: bold;
+}
+
+@keyframes irs-ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
 .digital-download-widget .shop-body {
   padding: 14px 10px 8px;
 }
