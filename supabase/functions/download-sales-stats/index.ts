@@ -65,7 +65,7 @@ Deno.serve(async (request) => {
     }
 
     const downloadEarnings = Math.round((totalEur + Number.EPSILON) * 100) / 100;
-    const spotifyStreams = Math.ceil(totalEur / 0.003);
+    const spotifyStreams = Math.ceil(totalEur / 0.0004);
 
     return new Response(JSON.stringify({
       download_earnings_eur: downloadEarnings,
