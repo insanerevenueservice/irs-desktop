@@ -368,6 +368,12 @@ document.querySelectorAll(".desktop-item").forEach(icon => {
     startLeft = rect.left - bounds.left;
     startTop = rect.top - bounds.top;
 
+    if (icon.classList.contains("collectibles-shortcut")) {
+      icon.style.left = `${startLeft}px`;
+      icon.style.top = `${startTop}px`;
+      icon.style.transform = "none";
+    }
+
     icon.setPointerCapture(e.pointerId);
   });
 
