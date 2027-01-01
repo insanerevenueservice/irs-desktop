@@ -2433,7 +2433,7 @@ shopForm.addEventListener("submit", async event => {
 
   if (
     !Number.isFinite(amount) ||
-    amount < 0 ||
+    (amount > 0 && amount < 1) ||
     amount > 99999999.99 ||
     Math.abs(amount * 100 - Math.round(amount * 100)) > 0.00001
   ) {
