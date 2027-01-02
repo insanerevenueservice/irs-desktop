@@ -1191,6 +1191,8 @@ $("snakeNormal").addEventListener("click", () => {
 const joystick = $("snakeJoystick");
 const joystickKnob = $("snakeJoystickKnob");
 let joystickPointer = null;
+let snakeJoystickRestartTimer = null;
+let snakeJoystickRestartDirection = null;
 
 function resetSnakeJoystick() {
   joystickPointer = null;
@@ -1208,11 +1210,23 @@ function moveSnakeJoystick(event) {
 
   if (Math.hypot(dx, dy) < 10) return;
 
-  if (Math.abs(dx) > Math.abs(dy)) {
-    setSnakeDirection(dx > 0 ? "right" : "left");
-  } else {
-    setSnakeDirection(dy > 0 ? "down" : "up");
+  const requestedDirection = Math.abs(dx) > Math.abs(dy)
+    ? (dx > 0 ? "right" : "left")
+    : (dy > 0 ? "down" : "up");
+
+  if (!running && window.matchMedia("(max-width: 650px)").matches) {
+    snakeJoystickRestartDirection = requestedDirection;
+    clearTimeout(snakeJoystickRestartTimer);
+    snakeJoystickRestartTimer = setTimeout(() => {
+      if ($("snakeWindow").hidden || running) return;
+      startSnake(false);
+      setSnakeDirection(snakeJoystickRestartDirection);
+      snakeJoystickRestartDirection = null;
+    }, 3000);
+    return;
   }
+
+  setSnakeDirection(requestedDirection);
 }
 
 joystick.addEventListener("pointerdown", event => {
