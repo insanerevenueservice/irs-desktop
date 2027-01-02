@@ -651,7 +651,20 @@ function startIrsTickerFlicker() {
     }, 55);
   };
 
+  const flickerStyle = document.createElement("style");
+  flickerStyle.textContent = ".irs-ticker-content.is-flickering-90:not(.is-flickering) { filter: brightness(0.9); }";
+  document.head.appendChild(flickerStyle);
+
+  const flicker90 = () => {
+    tickerContents.forEach(content => content.classList.add("is-flickering-90"));
+    window.setTimeout(() => {
+      tickerContents.forEach(content => content.classList.remove("is-flickering-90"));
+      window.setTimeout(flicker90, 150 + Math.random() * 350);
+    }, 55);
+  };
+
   window.setTimeout(flicker, 700 + Math.random() * 4300);
+  window.setTimeout(flicker90, 150 + Math.random() * 350);
 }
 
 function getInitialUnsubscribeCount(seconds) {
