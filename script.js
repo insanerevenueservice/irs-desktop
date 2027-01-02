@@ -1289,6 +1289,11 @@ const ZINE = {
   file: "assets/zines/IRS COC.jpg",
   label: "CODE OF CONDUCT briefing"
 };
+const ZINE = {
+  enabled: true,
+  "assets/zines/IMS Jan 2027 issue 1_compressed (1).pdf",
+    label: "IMS Jan 2027 issue 1"
+};
 if (ZINE.enabled) {
   $("zineMenuLink").href=ZINE.file;
   $("zineMenuLink").download="";
