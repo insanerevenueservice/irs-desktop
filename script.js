@@ -1297,17 +1297,29 @@ $("openJohn").addEventListener("click", () => {
 });
 
 
-const ZINE = {
-  enabled: true,
-  file: "assets/zines/IMS Jan 2027 issue 1_compressed (1).pdf",
-  label: "IMS Jan 2027 issue 1"
-};
-if (ZINE.enabled) {
-  $("zineMenuLink").href=ZINE.file;
-  $("zineMenuLink").download="";
-  $("zineMenuLabel").textContent=ZINE.label;
-  $("zineMenuLink").hidden=false;
-}
+const ZINES = [
+  {
+    enabled: true,
+    file: "assets/zines/IRS COC.jpg",
+    label: "CODE OF CONDUCT briefing",
+    linkId: "zineMenuLink",
+    labelId: "zineMenuLabel"
+  },
+  {
+    enabled: true,
+    file: "assets/zines/IMS Jan 2027 issue 1_compressed (1).pdf",
+    label: "IMS Jan 2027 issue 1",
+    linkId: "zineIssueMenuLink",
+    labelId: "zineIssueMenuLabel"
+  }
+];
+ZINES.forEach(zine => {
+  if (!zine.enabled) return;
+  $(zine.linkId).href=zine.file;
+  $(zine.linkId).download="";
+  $(zine.labelId).textContent=zine.label;
+  $(zine.linkId).hidden=false;
+});
 
 
 let trainAudio=null, trainAnimation=null;
