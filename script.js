@@ -142,11 +142,6 @@ document.querySelectorAll(".window").forEach(win => {
       window.matchMedia("(max-width: 650px)").matches;
     win.style.transform = scaledSnake ? "scale(0.85)" : "none";
     win.style.transformOrigin = scaledSnake ? "top left" : "";
-    if (win.id === "guestlistWindow" &&
-        window.matchMedia("(max-width: 650px)").matches) {
-      win.style.bottom = "auto";
-      win.style.height = r.height + "px";
-    }
     win.style.left = (r.left - d.left) + "px";
     win.style.top = (r.top - d.top) + "px";
     drag = { x:e.clientX, y:e.clientY, left:parseFloat(win.style.left), top:parseFloat(win.style.top) };
@@ -256,7 +251,7 @@ function arrangeInitialIconLayout(mobile) {
 
   const taskbarHeight = $("taskbar").offsetHeight;
   const obstacles = [
-    document.querySelector(".guestlist-widget"),
+    document.querySelector(".digital-download-widget"),
     document.querySelector(".desktop-heading")
   ].filter(el => el && getComputedStyle(el).display !== "none").map(el => {
     const r = el.getBoundingClientRect();
@@ -1397,47 +1392,6 @@ function playPopupSound() {
 }
 document.querySelectorAll(".desktop-item").forEach(icon => {
   icon.addEventListener("dragstart", e => e.preventDefault());
-});
-
-
-const GUESTLIST_URL =
-  "https://wyygbaxkwqjuloywnxns.supabase.co/rest/v1/guestlist";
-
-$("guestlistForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const input = $("guestlistName");
-  const button = $("guestlistSubmit");
-  const status = $("guestlistStatus");
-  const name = input.value.trim();
-
-  if (!name) return;
-
-  button.disabled = true;
-  status.textContent = "ADDING YOU...";
-
-  try {
-    const response = await fetch(GUESTLIST_URL, {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-        Prefer: "return=minimal"
-      },
-      body: JSON.stringify({ name })
-    });
-
-    if (!response.ok) throw new Error(await response.text());
-
-    input.value = "";
-    status.textContent = "YOU'RE ON THE LIST!";
-  } catch (error) {
-    console.error(error);
-    status.textContent = "SOMETHING WENT WRONG. TRY AGAIN.";
-  } finally {
-    button.disabled = false;
-  }
 });
 
 
