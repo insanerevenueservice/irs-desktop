@@ -564,14 +564,17 @@ $("volume").addEventListener("input", e => {
 let playbackSpeed = Number($("slowSlider").value);
 
 function applyPlaybackSpeed() {
-  if ("webkitPreservesPitch" in audio) {
-    audio.webkitPreservesPitch = false;
-  } else if ("preservesPitch" in audio) {
-    audio.preservesPitch = false;
-  }
-
   if (Math.abs(audio.playbackRate - playbackSpeed) > 0.001) {
     audio.playbackRate = playbackSpeed;
+  }
+
+  const preservePitch = window.matchMedia("(max-width: 650px)").matches;
+  if ("preservesPitch" in audio) {
+    audio.preservesPitch = preservePitch;
+  }
+
+  if ("webkitPreservesPitch" in audio) {
+    audio.webkitPreservesPitch = preservePitch;
   }
 }
 
