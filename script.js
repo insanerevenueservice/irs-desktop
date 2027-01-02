@@ -1455,19 +1455,48 @@ const IRS_TV_VIDEOS = [
 
 let irsTvIndex = Math.floor(Math.random() * IRS_TV_VIDEOS.length);
 let irsTvInitialStart = true;
-if (irsTvVideo.readyState >= 2) {
-  console.log = null
-} else {
-  console.log("IRS TV IS LOADING");
+let irsTvStartPending = false;
+let irsTvReadyToStart = false;
+let irsTvRecovering = false;
+
+function irsTvBufferedAhead() {
+  for (let i = 0; i < irsTvVideo.buffered.length; i++) {
+    if (
+      irsTvVideo.currentTime >= irsTvVideo.buffered.start(i) &&
+      irsTvVideo.currentTime <= irsTvVideo.buffered.end(i)
+    ) {
+      return irsTvVideo.buffered.end(i) - irsTvVideo.currentTime;
+    }
+  }
+
+  return 0;
 }
+
 function irsTvPlay() {
-  irsTvVideo.play().catch(() => {
-  
-  });
+  irsTvVideo.play().catch(() => {});
+}
+
+function irsTvTryPlay() {
+  if (!irsTvReadyToStart || (!irsTvStartPending && !irsTvRecovering)) {
+    return;
+  }
+
+  const target = irsTvRecovering ? 4 : 8;
+  const remaining = Number.isFinite(irsTvVideo.duration)
+    ? irsTvVideo.duration - irsTvVideo.currentTime
+    : target;
+  const requiredBuffer = Math.min(target, Math.max(1, remaining));
+
+  if (irsTvBufferedAhead() >= requiredBuffer) {
+    irsTvPlay();
+  }
 }
 
 function irsTvLoad(index) {
   irsTvIndex = (index + IRS_TV_VIDEOS.length) % IRS_TV_VIDEOS.length;
+  irsTvStartPending = true;
+  irsTvReadyToStart = false;
+  irsTvRecovering = false;
   irsTvVideo.src = IRS_TV_VIDEOS[irsTvIndex];
   irsTvVideo.load();
 }
@@ -1476,21 +1505,40 @@ irsTvVideo.addEventListener("loadedmetadata", () => {
   if (irsTvInitialStart) {
     irsTvInitialStart = false;
 
-
     if (Number.isFinite(irsTvVideo.duration) && irsTvVideo.duration > 30) {
+      irsTvVideo.addEventListener("seeked", () => {
+        irsTvReadyToStart = true;
+        irsTvTryPlay();
+      }, { once: true });
+
       irsTvVideo.currentTime =
         Math.random() * (irsTvVideo.duration - 20);
+      return;
     }
   }
 
-  irsTvPlay();
+  irsTvReadyToStart = true;
+  irsTvTryPlay();
 });
 
+["progress", "canplay", "timeupdate"].forEach(eventName => {
+  irsTvVideo.addEventListener(eventName, irsTvTryPlay);
+});
+
+irsTvVideo.addEventListener("waiting", () => {
+  irsTvRecovering = true;
+  irsTvReadyToStart = true;
+  irsTvTryPlay();
+});
+
+irsTvVideo.addEventListener("playing", () => {
+  irsTvStartPending = false;
+  irsTvRecovering = false;
+});
 
 irsTvVideo.addEventListener("ended", () => {
   irsTvLoad(irsTvIndex + 1);
 });
-
 
 irsTvVideo.addEventListener("error", () => {
   irsTvLoad(irsTvIndex + 1);
