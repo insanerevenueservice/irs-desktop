@@ -636,6 +636,23 @@ const CLICK_ANALYTICS_URL = `${SUPABASE_URL}/functions/v1/track-click`;
 const VISIT_ANALYTICS_URL = "https://irs-visit-analytics.liam-593.workers.dev/";
 
 const DOWNLOAD_SALES_STATS_URL = `${SUPABASE_URL}/functions/v1/download-sales-stats`;
+const LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_leaderboard`;
+const MORE_LEADERBOARD_URL = `${SUPABASE_URL}/rest/v1/snake_more_leaderboard`;
+
+function startIrsTickerFlicker() {
+  const tickerContents = [...document.querySelectorAll(".irs-ticker-content")];
+  if (!tickerContents.length) return;
+
+  const flicker = () => {
+    tickerContents.forEach(content => content.classList.add("is-flickering"));
+    window.setTimeout(() => {
+      tickerContents.forEach(content => content.classList.remove("is-flickering"));
+      window.setTimeout(flicker, 700 + Math.random() * 4300);
+    }, 55);
+  };
+
+  window.setTimeout(flicker, 700 + Math.random() * 4300);
+}
 
 function getInitialUnsubscribeCount(seconds) {
   let seed = 20270101;
@@ -715,6 +732,7 @@ async function updateIrsDownloadSalesTicker() {
   }
 }
 
+startIrsTickerFlicker();
 startIrsTickerCounters();
 updateIrsDownloadSalesTicker();
 window.setInterval(updateIrsDownloadSalesTicker, 30000);
