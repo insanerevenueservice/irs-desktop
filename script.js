@@ -1556,7 +1556,7 @@ $("openIRSTV").addEventListener("click", () => {
   irsTvVideo.muted = false;
   irsTvVideo.volume = 0.8;
 
-  irsTvPlay();
+  irsTvTryPlay();
 });
 
 
