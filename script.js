@@ -568,7 +568,7 @@ function applyPlaybackSpeed() {
     audio.playbackRate = playbackSpeed;
   }
 
-  const preservePitch = window.matchMedia("(max-width: 650px)").matches;
+  const preservePitch = false;
   if ("preservesPitch" in audio) {
     audio.preservesPitch = preservePitch;
   }
